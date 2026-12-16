@@ -1,0 +1,234 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { SITE, CONTACT, NAV_LINKS, SOCIAL_LINKS } from '../config';
+
+const year = new Date().getFullYear();
+const { address } = CONTACT;
+const socials = SOCIAL_LINKS.filter((s) => s.href);
+---
+
+<footer class="site-footer">
+  <div class="container grid">
+    <div class="brand">
+      <Logo light />
+      <p>{SITE.description}</p>
+      {
+        socials.length > 0 && (
+          <ul class="socials" aria-label="Social media">
+            {socials.map((s) => (
+              <li>
+                <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}>
+                  <Icon name={s.icon} size={20} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+
+    <nav aria-label="Footer">
+      <h2>Explore</h2>
+      <ul>
+        {
+          NAV_LINKS.map((l) => (
+            <li>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div>
+      <h2>Visit the farm</h2>
+      <address>
+        {address.street}<br />
+        {address.city}, {address.region}
+        {address.postalCode}<br />
+        {address.country}
+      </address>
+      <ul class="hours">
+        {
+          CONTACT.hours.map((h) => (
+            <li>
+              <span>{h.days}</span>
+              <span>{h.time}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div>
+      <h2>Get in touch</h2>
+      <ul class="contact">
+        <li>
+          <Icon name="mail" size={18} />
+          <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+        </li>
+        <li>
+          <Icon name="phone" size={18} />
+          <a href={`tel:${CONTACT.phone.replace(/[^\d+]/g, '')}`}>{CONTACT.phone}</a>
+        </li>
+      </ul>
+      <a href="/contact/" class="btn btn-primary btn-sm">Send us a message</a>
+    </div>
+  </div>
+
+  <div class="container bottom">
+    <p>© {year} {SITE.name}. All rights reserved.</p>
+    <p>
+      <a href="/rss.xml"><Icon name="rss" size={16} /> Blog RSS</a>
+      <span aria-hidden="true">·</span>
+      Built with <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    background: var(--color-brown);
+    color: rgb(255 250 240 / 0.78);
+    padding-top: clamp(3.5rem, 7vw, 5.5rem);
+    font-size: 0.97rem;
+    overflow: hidden;
+  }
+
+  .site-footer::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 6px;
+    background: linear-gradient(90deg, var(--color-honey-dark), var(--color-honey), var(--color-honey-light));
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1.2fr 1.3fr;
+    gap: 2.5rem;
+  }
+
+  @media (max-width: 960px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .brand p {
+    margin-top: 1.25rem;
+    max-width: 34ch;
+  }
+
+  h2 {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-honey-light);
+    margin-bottom: 1.1rem;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  a {
+    color: var(--color-cream);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--color-honey-light);
+  }
+
+  address {
+    font-style: normal;
+    margin-bottom: 1rem;
+  }
+
+  .hours li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: 18rem;
+    border-bottom: 1px dashed rgb(255 250 240 / 0.15);
+    padding-bottom: 0.4rem;
+  }
+
+  .contact {
+    margin-bottom: 1.4rem;
+  }
+
+  .contact li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    word-break: break-word;
+  }
+
+  .contact :global(svg) {
+    color: var(--color-honey);
+    flex-shrink: 0;
+  }
+
+  .socials {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+
+  .socials a {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    border: 1px solid rgb(255 250 240 / 0.25);
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+
+  .socials a:hover {
+    background: var(--color-honey);
+    border-color: var(--color-honey);
+    color: var(--color-brown);
+  }
+
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    margin-top: 3.5rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid rgb(255 250 240 / 0.12);
+    font-size: 0.875rem;
+  }
+
+  .bottom p {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .bottom a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+</style>

@@ -1,0 +1,169 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ReviewCard from '../components/ReviewCard.astro';
+import Stars from '../components/Stars.astro';
+import { CONTACT, PAGES } from '../config';
+import { getReviews, averageRating } from '../lib/utils';
+
+const reviews = await getReviews();
+const ratings = reviews.map((r) => r.data.rating);
+const avg = averageRating(ratings);
+const breakdown = [5, 4, 3, 2, 1].map((star) => {
+  const count = ratings.filter((r) => r === star).length;
+  return { star, count, pct: ratings.length ? Math.round((count / ratings.length) * 100) : 0 };
+});
+---
+
+<BaseLayout {...PAGES['/reviews/']}>
+  <PageHeader
+    eyebrow="Customer reviews"
+    title="Loved by our neighbors"
+    intro="Every review here comes from a real customer, at the farm stand or online. Thank you for supporting small-scale beekeeping."
+  />
+
+  <section class="section reviews">
+    <div class="container layout">
+      <aside class="summary" aria-label="Rating summary">
+        <p class="score">{avg.toFixed(1)}</p>
+        <Stars rating={avg} size={22} />
+        <p class="based">Based on {reviews.length} reviews</p>
+        <ul class="bars">
+          {
+            breakdown.map((b) => (
+              <li>
+                <span>{b.star}★</span>
+                <span class="bar" aria-hidden="true">
+                  <span style={`width:${b.pct}%`} />
+                </span>
+                <span class="n">{b.count}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="share">
+          <h2>Tried our honey?</h2>
+          <p>We'd love to hear from you, and so would the bees.</p>
+          <a href={`mailto:${CONTACT.email}?subject=My%20review`} class="btn btn-primary btn-sm btn-block">Share your review</a>
+        </div>
+      </aside>
+
+      <div class="masonry">
+        {reviews.map((review) => <ReviewCard review={review} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .reviews {
+    padding-top: 1rem;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .summary {
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+    padding: 2rem 1.75rem;
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    text-align: center;
+  }
+
+  @media (min-width: 901px) {
+    .summary {
+      position: sticky;
+      top: 6.5rem;
+    }
+  }
+
+  .score {
+    font-family: var(--font-serif);
+    font-size: 4rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .based {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .bars {
+    list-style: none;
+    padding: 0;
+    width: 100%;
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 1.25rem;
+    font-size: 0.85rem;
+  }
+
+  .bars li {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr 1.5rem;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .bar {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-cream-300);
+    overflow: hidden;
+  }
+
+  .bar span {
+    display: block;
+    height: 100%;
+    background: var(--color-honey);
+    border-radius: inherit;
+  }
+
+  .n {
+    text-align: right;
+    color: var(--text-muted);
+  }
+
+  .share {
+    display: grid;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px dashed var(--color-border);
+  }
+
+  .share h2 {
+    font-size: var(--step-1);
+  }
+
+  .share p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .masonry {
+    columns: 2 300px;
+    column-gap: 1.5rem;
+  }
+
+  .masonry > :global(*) {
+    margin-bottom: 1.5rem;
+  }
+</style>

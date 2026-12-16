@@ -1,0 +1,509 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ProductCard from '../components/ProductCard.astro';
+import ReviewCard from '../components/ReviewCard.astro';
+import BlogCard from '../components/BlogCard.astro';
+import Stars from '../components/Stars.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, CONTACT, PAGES } from '../config';
+import { getProducts, getPosts, getReviews, averageRating } from '../lib/utils';
+import heroImage from '../assets/images/home/hero-apiary.jpg';
+import aboutImage from '../assets/images/home/beekeeper-frame.jpg';
+
+const products = await getProducts();
+const featured = (products.filter((p) => p.data.featured).length ? products.filter((p) => p.data.featured) : products).slice(0, 4);
+const reviews = await getReviews();
+const avg = averageRating(reviews.map((r) => r.data.rating));
+const posts = (await getPosts()).slice(0, 3);
+
+const promises = [
+  { icon: 'leaf', title: '100% raw & unheated', text: 'Never pasteurized or ultra-filtered, so the pollen and enzymes stay in.' },
+  { icon: 'hexagon', title: 'Small-batch harvest', text: 'Bottled by hand in our honey house, a few hundred jars at a time.' },
+  { icon: 'heart', title: 'Bees come first', text: 'We only take the surplus and always leave plenty for winter.' },
+  { icon: 'truck', title: 'Farm to your door', text: 'Packed with care and shipped within two days of your order.' },
+] as const;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: SITE.name,
+  description: SITE.description,
+  url: Astro.site?.href,
+  email: CONTACT.email,
+  telephone: CONTACT.phone,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: CONTACT.address.street,
+    addressLocality: CONTACT.address.city,
+    addressRegion: CONTACT.address.region,
+    postalCode: CONTACT.address.postalCode,
+    addressCountry: CONTACT.address.country,
+  },
+};
+---
+
+<BaseLayout {...PAGES['/']} schema={schema}>
+  <!-- Hero -->
+  <section class="hero">
+    <Image
+      src={heroImage}
+      alt="Rows of colorful beehives beneath blossoming trees on a sunny day"
+      class="hero-bg"
+      widths={[640, 960, 1280, 1600, 1920]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="container hero-content">
+      <p class="eyebrow">Family apiary · Est. 1998</p>
+      <h1>Raw honey, <em>straight from our hives</em> to your table.</h1>
+      <p class="lead">
+        Unheated, unfiltered and harvested by hand from bees that roam wild meadows, orchards and woodland.
+      </p>
+      <div class="actions">
+        <a href="/products/" class="btn btn-primary">Shop our honey <Icon name="arrow-right" size={18} /></a>
+        <a href="/our-farm/" class="btn btn-light">Meet the bees</a>
+      </div>
+      <a href="/reviews/" class="hero-rating">
+        <Stars rating={avg} size={16} />
+        <span><strong>{avg.toFixed(1)}</strong> from {reviews.length} happy customers</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Promises -->
+  <section class="promises" aria-label="Our promise">
+    <div class="container promise-grid">
+      {
+        promises.map((p) => (
+          <div class="promise">
+            <span class="promise-icon">
+              <Icon name={p.icon} size={24} />
+            </span>
+            <div>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Featured products -->
+  <section class="section">
+    <div class="container">
+      <SectionHeading
+        eyebrow="From the honey house"
+        title="Customer favorites"
+        intro="Every jar is poured by hand from a single harvest. Here are the ones our neighbors keep coming back for."
+      />
+      <div class="product-grid">
+        {featured.map((product) => <ProductCard product={product} />)}
+      </div>
+      <div class="center">
+        <a href="/products/" class="btn btn-dark">View all {products.length} products <Icon name="arrow-right" size={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Story -->
+  <section class="section section-alt">
+    <div class="container story">
+      <div class="story-media">
+        <Image
+          src={aboutImage}
+          alt="A beekeeper in a veil holding up a frame of capped honeycomb"
+          widths={[480, 720, 960]}
+          sizes="(max-width: 900px) 92vw, 560px"
+        />
+        <div class="badge">
+          <strong>120+</strong>
+          <span>hives on 40 acres</span>
+        </div>
+      </div>
+      <div class="story-text">
+        <p class="eyebrow">Our story</p>
+        <h2>Three generations of keeping bees the slow way</h2>
+        <p class="lead">
+          What started as two hives behind Grandpa Walt's barn has grown into a family apiary tucked between wildflower
+          meadows and old-growth woodland.
+        </p>
+        <p>
+          We still do things the way he taught us. We move the hives by hand, treat the bees gently and harvest only
+          when the frames are fully capped. There are no shortcuts, just honey the way it's meant to taste.
+        </p>
+        <ul class="checks">
+          <li><Icon name="check" size={18} /> No sugar feeding during honey flow</li>
+          <li><Icon name="check" size={18} /> Chemical-free, natural hive treatments</li>
+          <li><Icon name="check" size={18} /> Pesticide-free forage on our land</li>
+        </ul>
+        <a href="/our-farm/" class="btn btn-outline">Visit our farm <Icon name="arrow-right" size={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reviews -->
+  <section class="section">
+    <div class="container">
+      <SectionHeading eyebrow="Kind words" title="Sweet things people say" />
+      <div class="review-grid">
+        {reviews.slice(0, 3).map((review) => <ReviewCard review={review} />)}
+      </div>
+      <div class="center">
+        <a href="/reviews/" class="btn btn-outline">Read all reviews</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Blog -->
+  {
+    posts.length > 0 && (
+      <section class="section section-alt">
+        <div class="container">
+          <div class="split-heading">
+            <SectionHeading eyebrow="From the journal" title="Notes from the hive" align="left" />
+            <a href="/blog/" class="btn btn-outline btn-sm">
+              All articles <Icon name="arrow-right" size={16} />
+            </a>
+          </div>
+          <div class="post-grid">
+            {posts.map((post) => (
+              <BlogCard post={post} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="container cta-inner">
+      <div>
+        <h2>Come say hello at the farm stand</h2>
+        <p>
+          Taste every honey before you buy, peek into our observation hive, and take home a jar still warm from the
+          season.
+        </p>
+      </div>
+      <ul class="cta-hours">
+        {
+          CONTACT.hours.map((h) => (
+            <li>
+              <Icon name="clock" size={18} />
+              <span>
+                <strong>{h.days}</strong> {h.time}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <a href="/contact/" class="btn btn-dark">Plan your visit</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Hero */
+  .hero {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: min(88vh, 820px);
+    color: var(--color-cream);
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .hero :global(.hero-bg) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to top, rgb(43 26 14 / 0.92) 0%, rgb(43 26 14 / 0.55) 45%, rgb(43 26 14 / 0.15) 100%),
+      linear-gradient(to right, rgb(43 26 14 / 0.5), transparent 70%);
+  }
+
+  .hero-content {
+    display: grid;
+    gap: 1.4rem;
+    padding-block: 8rem clamp(3.5rem, 8vw, 6rem);
+    max-width: var(--container);
+  }
+
+  .hero-content > * {
+    max-width: 40rem;
+  }
+
+  .hero .eyebrow {
+    color: var(--color-honey-light);
+  }
+
+  .hero h1 {
+    font-size: var(--step-5);
+    line-height: 1.05;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--color-honey-light);
+  }
+
+  .hero .lead {
+    color: rgb(255 250 240 / 0.85);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 0.4rem;
+  }
+
+  .hero-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: fit-content;
+    margin-top: 0.75rem;
+    color: rgb(255 250 240 / 0.85);
+    text-decoration: none;
+    font-size: 0.92rem;
+  }
+
+  .hero-rating:hover {
+    color: var(--color-cream);
+  }
+
+  .hero-rating strong {
+    color: var(--color-cream);
+  }
+
+  /* Promises */
+  .promises {
+    background: var(--color-brown);
+    color: rgb(255 250 240 / 0.75);
+    padding-block: 2.5rem;
+  }
+
+  .promise-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1.75rem 2rem;
+  }
+
+  .promise {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .promise-icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    flex-shrink: 0;
+    background: var(--color-honey);
+    color: var(--color-brown);
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  }
+
+  .promise h3 {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--color-cream);
+    margin-bottom: 0.2rem;
+  }
+
+  .promise p {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  /* Grids */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .review-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .post-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 2.5rem 2rem;
+  }
+
+  .center {
+    display: flex;
+    justify-content: center;
+    margin-top: 3rem;
+  }
+
+  .split-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
+  }
+
+  .split-heading :global(.section-heading) {
+    margin-bottom: 0;
+  }
+
+  /* Story */
+  .story {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: center;
+  }
+
+  @media (max-width: 900px) {
+    .story {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .story-media {
+    position: relative;
+  }
+
+  .story-media :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 4.6;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .badge {
+    position: absolute;
+    right: -1rem;
+    bottom: 2rem;
+    display: grid;
+    padding: 1.1rem 1.4rem;
+    background: var(--color-honey);
+    color: var(--color-brown);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    line-height: 1.2;
+  }
+
+  @media (max-width: 600px) {
+    .badge {
+      right: 1rem;
+    }
+  }
+
+  .badge strong {
+    font-family: var(--font-serif);
+    font-size: var(--step-3);
+  }
+
+  .badge span {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .story-text {
+    display: grid;
+    gap: 1.2rem;
+    justify-items: start;
+  }
+
+  .story-text h2 {
+    font-size: var(--step-4);
+  }
+
+  .checks {
+    display: grid;
+    gap: 0.6rem;
+    list-style: none;
+    padding: 0;
+    margin-block: 0.25rem 0.75rem;
+  }
+
+  .checks li {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-weight: 500;
+  }
+
+  .checks :global(svg) {
+    padding: 3px;
+    width: 22px;
+    height: 22px;
+    background: var(--color-sage);
+    color: var(--color-white);
+    border-radius: 50%;
+  }
+
+  /* CTA */
+  .cta {
+    background: var(--color-honey);
+    padding-block: clamp(3rem, 6vw, 4.5rem);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66 0 50V18l28-16 28 16v32zm0 32L0 82' fill='none' stroke='%232b1a0e' stroke-opacity='.07' stroke-width='1.2'/%3E%3C/svg%3E");
+  }
+
+  .cta-inner {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr auto;
+    gap: 2rem 3rem;
+    align-items: center;
+  }
+
+  @media (max-width: 900px) {
+    .cta-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .cta h2 {
+    font-size: var(--step-3);
+    margin-bottom: 0.6rem;
+  }
+
+  .cta p {
+    color: var(--color-brown-800);
+    max-width: 50ch;
+  }
+
+  .cta-hours {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.95rem;
+  }
+
+  .cta-hours li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PAGES } from '../../config';
+import PageHeader from '../../components/PageHeader.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { getProducts } from '../../lib/utils';
+
+// Every product in src/content/products/ is listed automatically. No pagination.
+const products = await getProducts();
+---
+
+<BaseLayout {...PAGES['/products/']}>
+  <PageHeader
+    eyebrow="The honey shop"
+    title="This season's harvest"
+    intro="Raw, unheated and bottled by hand. Choose a jar below to read the tasting notes and order."
+  />
+
+  <section class="section shop">
+    <div class="container">
+      <p class="count">{products.length} products</p>
+      <div class="product-grid">
+        {products.map((product, i) => <ProductCard product={product} eager={i < 3} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .shop {
+    padding-top: 1rem;
+  }
+
+  .count {
+    margin-bottom: 1.25rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.75rem;
+  }
+</style>

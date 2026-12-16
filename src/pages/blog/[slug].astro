@@ -1,0 +1,191 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import Icon from '../../components/Icon.astro';
+import { SITE } from '../../config';
+import { getPosts, formatDate, readingTime } from '../../lib/utils';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props;
+const { title, description, pubDate, updatedDate, cover, coverAlt, author, tags } = post.data;
+const { Content } = await render(post);
+
+const more = (await getPosts()).filter((p) => p.id !== post.id).slice(0, 2);
+const schemaImage = await getImage({ src: cover, width: 1200, format: 'jpg' });
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  image: new URL(schemaImage.src, Astro.site).href,
+  datePublished: pubDate.toISOString(),
+  ...(updatedDate && { dateModified: updatedDate.toISOString() }),
+  author: { '@type': 'Person', name: author },
+  publisher: { '@type': 'Organization', name: SITE.name },
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  image={cover}
+  type="article"
+  schema={schema}
+  publishedTime={pubDate}
+  modifiedTime={updatedDate}
+>
+  <article>
+    <header class="post-header container-narrow">
+      <a href="/blog/" class="back"><Icon name="arrow-left" size={16} /> All articles</a>
+      {
+        tags.length > 0 && (
+          <ul class="tags">
+            {tags.map((t) => (
+              <li>{t}</li>
+            ))}
+          </ul>
+        )
+      }
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+      <p class="meta">
+        <span>By <strong>{author}</strong></span>
+        <span aria-hidden="true">·</span>
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{readingTime(post.body)} min read</span>
+      </p>
+    </header>
+
+    <div class="container cover">
+      <Image
+        src={cover}
+        alt={coverAlt}
+        widths={[720, 1080, 1440, 1920]}
+        sizes="(max-width: 1200px) 92vw, 1100px"
+        loading="eager"
+        fetchpriority="high"
+        transition:name={`post-cover-${post.id}`}
+      />
+    </div>
+
+    <div class="container-narrow prose body">
+      <Content />
+      {updatedDate && <p class="updated">Last updated {formatDate(updatedDate)}</p>}
+    </div>
+  </article>
+
+  {
+    more.length > 0 && (
+      <section class="section section-alt">
+        <div class="container">
+          <h2 class="more-title">Keep reading</h2>
+          <div class="more">
+            {more.map((p) => (
+              <BlogCard post={p} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .post-header {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    padding-block: clamp(2rem, 5vw, 3.5rem) 2.5rem;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    margin-bottom: 0.5rem;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+  }
+
+  .tags li {
+    padding: 0.25rem 0.8rem;
+    background: var(--color-cream-300);
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  h1 {
+    font-size: var(--step-5);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+  }
+
+  .meta strong {
+    color: var(--color-brown);
+  }
+
+  .cover :global(img) {
+    width: 100%;
+    max-height: 620px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+
+  .body {
+    padding-block: clamp(2.5rem, 6vw, 4rem) var(--section);
+    font-size: 1.1rem;
+  }
+
+  .body > :global(p:first-child)::first-letter {
+    float: left;
+    font-family: var(--font-serif);
+    font-size: 3.6em;
+    line-height: 0.85;
+    padding: 0.08em 0.12em 0 0;
+    color: var(--accent-strong);
+    font-weight: 700;
+  }
+
+  .updated {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  .more-title {
+    font-size: var(--step-3);
+    margin-bottom: 2rem;
+  }
+
+  .more {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2.5rem 2rem;
+  }
+</style>

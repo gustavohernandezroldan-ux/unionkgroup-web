@@ -1,0 +1,462 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import ReviewCard from '../../components/ReviewCard.astro';
+import Stars from '../../components/Stars.astro';
+import Icon from '../../components/Icon.astro';
+import { SITE } from '../../config';
+import { getProducts, getReviews, formatPrice, averageRating } from '../../lib/utils';
+
+export const getStaticPaths = (async () => {
+  const products = await getProducts();
+  return products.map((product) => ({ params: { slug: product.id }, props: { product } }));
+}) satisfies GetStaticPaths;
+
+const { product } = Astro.props;
+const { name, shortDescription, image, imageAlt, gallery, price, weight, purchaseLink, category, inStock } =
+  product.data;
+const { Content } = await render(product);
+
+const images = [image, ...gallery];
+const alt = imageAlt ?? name;
+
+const reviews = (await getReviews()).filter((r) => r.data.product?.id === product.id);
+const avg = averageRating(reviews.map((r) => r.data.rating));
+
+// Up to 3 other products, starting after this one so every product gets linked.
+const all = await getProducts();
+const index = all.findIndex((p) => p.id === product.id);
+const related = [...all.slice(index + 1), ...all.slice(0, index)].slice(0, 3);
+
+const schemaImage = await getImage({ src: image, width: 1200, format: 'jpg' });
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name,
+  description: shortDescription,
+  image: new URL(schemaImage.src, Astro.site).href,
+  brand: { '@type': 'Brand', name: SITE.name },
+  ...(category && { category }),
+  offers: {
+    '@type': 'Offer',
+    price: price.toFixed(2),
+    priceCurrency: SITE.currency,
+    availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+    url: new URL(`/products/${product.id}/`, Astro.site).href,
+  },
+  ...(reviews.length > 0 && {
+    aggregateRating: { '@type': 'AggregateRating', ratingValue: avg, reviewCount: reviews.length },
+  }),
+};
+---
+
+<BaseLayout title={name} description={shortDescription} image={image} type="product" schema={schema}>
+  <div class="container crumbs-wrap">
+    <nav aria-label="Breadcrumb" class="crumbs">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/products/">Products</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{name}</span>
+    </nav>
+  </div>
+
+  <section class="container product">
+    <!-- Gallery -->
+    <div class="gallery" data-product-gallery>
+      <div class="stage">
+        <Image
+          src={image}
+          alt={alt}
+          widths={[480, 720, 960, 1200]}
+          sizes="(max-width: 900px) 92vw, 600px"
+          loading="eager"
+          fetchpriority="high"
+          data-slide="0"
+          class="active"
+          transition:name={`product-image-${product.id}`}
+        />
+        {
+          gallery.map((img, i) => (
+            <Image
+              src={img}
+              alt={`${name}, photo ${i + 2}`}
+              widths={[480, 720, 960, 1200]}
+              sizes="(max-width: 900px) 92vw, 600px"
+              loading="lazy"
+              data-slide={i + 1}
+            />
+          ))
+        }
+      </div>
+      {
+        images.length > 1 && (
+          <div class="thumbs" role="group" aria-label="Product photos">
+            {images.map((img, i) => (
+              <button
+                type="button"
+                data-thumb={i}
+                aria-label={`Show photo ${i + 1} of ${images.length}`}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+              >
+                <Image src={img} alt="" width={160} height={160} />
+              </button>
+            ))}
+          </div>
+        )
+      }
+    </div>
+
+    <!-- Summary -->
+    <div class="summary">
+      {category && <p class="eyebrow">{category}</p>}
+      <h1>{name}</h1>
+      {
+        reviews.length > 0 && (
+          <a href="#reviews" class="rating">
+            <Stars rating={avg} size={17} />
+            <span>
+              {avg.toFixed(1)} · {reviews.length} review{reviews.length > 1 ? 's' : ''}
+            </span>
+          </a>
+        )
+      }
+      <p class="price">
+        {formatPrice(price)}
+        <span class="weight">/ {weight}</span>
+      </p>
+      <p class="short">{shortDescription}</p>
+
+      <p class:list={['stock', { out: !inStock }]}>
+        <span class="dot" aria-hidden="true"></span>
+        {inStock ? 'In stock, ships in 1–2 days' : 'Sold out for this season'}
+      </p>
+
+      {
+        inStock ? (
+          <a href={purchaseLink} class="btn btn-primary btn-block buy" target="_blank" rel="noopener noreferrer">
+            Buy Now <Icon name="external" size={18} />
+          </a>
+        ) : (
+          <a href="/contact/" class="btn btn-outline btn-block buy">
+            Ask about the next harvest
+          </a>
+        )
+      }
+
+      <ul class="perks">
+        <li><Icon name="leaf" size={18} /> Raw, unheated &amp; unfiltered</li>
+        <li><Icon name="hexagon" size={18} /> From our own hives</li>
+        <li><Icon name="truck" size={18} /> Carefully packed in recyclable materials</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section details">
+    <div class="container-narrow">
+      <h2 class="details-title">About this product</h2>
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  {
+    reviews.length > 0 && (
+      <section class="section section-alt" id="reviews">
+        <div class="container">
+          <h2 class="block-title">What customers say</h2>
+          <div class="review-grid">
+            {reviews.map((review) => (
+              <ReviewCard review={review} showProduct={false} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <section class="section">
+        <div class="container">
+          <div class="related-head">
+            <h2 class="block-title">You might also like</h2>
+            <a href="/products/" class="btn btn-outline btn-sm">
+              <Icon name="arrow-left" size={16} /> All products
+            </a>
+          </div>
+          <div class="related-grid">
+            {related.map((p) => (
+              <ProductCard product={p} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const gallery = document.querySelector<HTMLElement>('[data-product-gallery]');
+    if (!gallery) return;
+
+    const slides = gallery.querySelectorAll<HTMLImageElement>('[data-slide]');
+    const thumbs = gallery.querySelectorAll<HTMLButtonElement>('[data-thumb]');
+
+    thumbs.forEach((thumb) => {
+      thumb.addEventListener('click', () => {
+        const index = thumb.dataset.thumb;
+        slides.forEach((s) => s.classList.toggle('active', s.dataset.slide === index));
+        thumbs.forEach((t) => t.setAttribute('aria-pressed', String(t === thumb)));
+      });
+    });
+  });
+</script>
+
+<style>
+  .crumbs-wrap {
+    padding-top: 1.75rem;
+  }
+
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .crumbs a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .crumbs a:hover {
+    color: var(--color-brown);
+  }
+
+  .crumbs [aria-current] {
+    color: var(--color-brown);
+    font-weight: 500;
+  }
+
+  .product {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+    padding-block: 1.75rem clamp(3rem, 6vw, 4.5rem);
+  }
+
+  @media (max-width: 900px) {
+    .product {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Gallery */
+  .gallery {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 901px) {
+    .gallery {
+      position: sticky;
+      top: 6.5rem;
+    }
+  }
+
+  .stage {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--color-cream-200);
+  }
+
+  .stage :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.4s var(--ease),
+      visibility 0.4s;
+  }
+
+  .stage :global(img.active) {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+  }
+
+  .thumbs button {
+    padding: 0;
+    aspect-ratio: 1;
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--color-cream-200);
+    opacity: 0.65;
+    transition:
+      opacity 0.2s,
+      border-color 0.2s;
+  }
+
+  .thumbs button:hover {
+    opacity: 1;
+  }
+
+  .thumbs button[aria-pressed='true'] {
+    border-color: var(--color-honey);
+    opacity: 1;
+  }
+
+  .thumbs :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Summary */
+  .summary {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+
+  .summary h1 {
+    font-size: var(--step-4);
+  }
+
+  .rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .price {
+    font-family: var(--font-serif);
+    font-size: var(--step-3);
+    font-weight: 700;
+    color: var(--accent-strong);
+    line-height: 1;
+  }
+
+  .weight {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .short {
+    font-size: var(--step-1);
+    color: var(--color-brown-800);
+    line-height: 1.55;
+  }
+
+  .stock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--color-sage);
+  }
+
+  .stock .dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 4px rgb(95 111 62 / 0.18);
+  }
+
+  .stock.out {
+    color: #a0442a;
+  }
+
+  .buy {
+    padding-block: 1.05rem;
+    font-size: 1.05rem;
+    max-width: 26rem;
+  }
+
+  .perks {
+    list-style: none;
+    padding: 1.25rem 0 0;
+    margin-top: 0.5rem;
+    display: grid;
+    gap: 0.7rem;
+    border-top: 1px solid var(--color-border);
+    width: 100%;
+    font-size: 0.95rem;
+  }
+
+  .perks li {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .perks :global(svg) {
+    color: var(--accent-strong);
+    flex-shrink: 0;
+  }
+
+  /* Details */
+  .details {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .details-title,
+  .block-title {
+    font-size: var(--step-3);
+    margin-bottom: 1.75rem;
+  }
+
+  .review-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .related-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .related-head .block-title {
+    margin: 0;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+</style>

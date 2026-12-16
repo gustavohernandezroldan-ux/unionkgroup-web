@@ -1,0 +1,156 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { formatPrice } from '../lib/utils';
+
+interface Props {
+  product: CollectionEntry<'products'>;
+  /** Set true for cards visible on first paint (above the fold). */
+  eager?: boolean;
+}
+
+const { product, eager = false } = Astro.props;
+const { name, shortDescription, image, imageAlt, price, weight, category, inStock } = product.data;
+const href = `/products/${product.id}/`;
+---
+
+<article class="product-card">
+  <a href={href} class="media" tabindex="-1" aria-hidden="true">
+    <Image
+      src={image}
+      alt={imageAlt ?? name}
+      widths={[360, 540, 720]}
+      sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 370px"
+      loading={eager ? 'eager' : 'lazy'}
+      transition:name={`product-image-${product.id}`}
+    />
+    {category && <span class="tag">{category}</span>}
+    {!inStock && <span class="tag sold-out">Sold out</span>}
+  </a>
+
+  <div class="body">
+    <div class="meta">
+      <span class="price">{formatPrice(price)}</span>
+      <span class="weight">{weight}</span>
+    </div>
+    <h3>
+      <a href={href}>{name}</a>
+    </h3>
+    <p>{shortDescription}</p>
+    <a href={href} class="btn btn-outline btn-sm view" aria-label={`View details: ${name}`}>
+      View Detail <Icon name="arrow-right" size={16} />
+    </a>
+  </div>
+</article>
+
+<style>
+  .product-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition:
+      transform 0.35s var(--ease),
+      box-shadow 0.35s var(--ease);
+  }
+
+  .product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .media {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 4.2;
+    overflow: hidden;
+    background: var(--color-cream-200);
+  }
+
+  .media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease);
+  }
+
+  .product-card:hover .media :global(img) {
+    transform: scale(1.05);
+  }
+
+  .tag {
+    position: absolute;
+    top: 0.9rem;
+    left: 0.9rem;
+    padding: 0.3rem 0.75rem;
+    background: rgb(255 250 240 / 0.92);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--color-brown);
+    backdrop-filter: blur(4px);
+  }
+
+  .sold-out {
+    left: auto;
+    right: 0.9rem;
+    background: var(--color-brown);
+    color: var(--color-cream);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.6rem;
+    padding: 1.4rem 1.5rem 1.6rem;
+  }
+
+  .meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .price {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    font-weight: 700;
+    color: var(--accent-strong);
+  }
+
+  .weight {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  h3 {
+    font-size: var(--step-1);
+  }
+
+  h3 a {
+    color: var(--color-brown);
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    color: var(--accent-strong);
+  }
+
+  p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    flex: 1;
+  }
+
+  .view {
+    align-self: flex-start;
+    margin-top: 0.6rem;
+  }
+</style>

@@ -1,0 +1,220 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { NAV_LINKS } from '../config';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href.replace(/\/$/, '')));
+---
+
+<header class="site-header" transition:animate="none">
+  <div class="container bar">
+    <Logo />
+
+    <nav aria-label="Main" class="nav" id="site-nav">
+      <ul>
+        {
+          NAV_LINKS.map((link) => (
+            <li>
+              <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href="/products/" class="btn btn-primary btn-sm nav-cta">Shop Honey</a>
+    </nav>
+
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="sr-only">Toggle menu</span>
+      <Icon name="menu" size={26} class="icon-open" />
+      <Icon name="close" size={26} class="icon-close" />
+    </button>
+  </div>
+</header>
+
+<script>
+  // Registered once: the header element is swapped on navigation, so query it each time.
+  const onScroll = () =>
+    document.querySelector('.site-header')?.classList.toggle('is-scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Re-run after every ClientRouter navigation.
+  document.addEventListener('astro:page-load', () => {
+    const header = document.querySelector<HTMLElement>('.site-header');
+    const toggle = header?.querySelector<HTMLButtonElement>('.menu-toggle');
+    if (!header || !toggle) return;
+
+    const setOpen = (open: boolean) => {
+      header.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+    };
+
+    setOpen(false);
+    toggle.addEventListener('click', () => setOpen(!header.classList.contains('is-open')));
+    header.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && header.classList.contains('is-open')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    onScroll();
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(255 250 240 / 0.88);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    border-bottom: 1px solid transparent;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+
+  .site-header.is-scrolled {
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 4.75rem;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+  }
+
+  .nav ul {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    padding: 0;
+  }
+
+  .nav ul a {
+    position: relative;
+    display: block;
+    padding: 0.5rem 0.7rem;
+    color: var(--color-brown-800);
+    font-weight: 500;
+    font-size: 0.97rem;
+    text-decoration: none;
+    border-radius: 999px;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+
+  .nav ul a:hover {
+    background: var(--color-cream-200);
+  }
+
+  .nav ul a[aria-current='page'] {
+    color: var(--color-brown);
+    font-weight: 600;
+  }
+
+  .nav ul a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0.05rem;
+    width: 7px;
+    height: 8px;
+    translate: -50% 0;
+    background: var(--color-honey);
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  }
+
+  .menu-toggle {
+    display: none;
+    padding: 0.5rem;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--color-brown);
+  }
+
+  .menu-toggle :global(.icon-close) {
+    display: none;
+  }
+
+  @media (max-width: 1060px) {
+    .menu-toggle,
+    .bar > :global(.logo) {
+      display: inline-flex;
+      position: relative;
+      z-index: 2;
+    }
+
+    .nav {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2rem;
+      padding: 6rem var(--gutter) 3rem;
+      background: var(--color-cream);
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.25s var(--ease),
+        visibility 0.25s;
+    }
+
+    .nav ul {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .nav ul a {
+      font-family: var(--font-serif);
+      font-size: var(--step-2);
+      padding: 0.4rem 1rem;
+    }
+
+    .nav ul a[aria-current='page']::after {
+      bottom: auto;
+      top: 50%;
+      left: -0.4rem;
+      translate: 0 -50%;
+      width: 10px;
+      height: 12px;
+    }
+
+    .is-open .nav {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .is-open .menu-toggle :global(.icon-open) {
+      display: none;
+    }
+
+    .is-open .menu-toggle :global(.icon-close) {
+      display: block;
+    }
+
+    .site-header.is-open {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+</style>

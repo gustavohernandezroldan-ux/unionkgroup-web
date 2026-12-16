@@ -1,0 +1,373 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PAGES } from '../config';
+import SectionHeading from '../components/SectionHeading.astro';
+import Icon from '../components/Icon.astro';
+import meadowImage from '../assets/images/farm/hive-meadow.jpg';
+import inspectingImage from '../assets/images/farm/inspecting-frame.jpg';
+import hivesImage from '../assets/images/farm/beekeeper-hives.jpg';
+import tendingImage from '../assets/images/farm/tending-the-hives.jpg';
+
+const stats = [
+  { value: '1998', label: 'Year we kept our first hive' },
+  { value: '120+', label: 'Colonies across our bee yards' },
+  { value: '40', label: 'Acres of pesticide-free forage' },
+  { value: '9', label: 'Honeys & hive products' },
+];
+
+const steps = [
+  {
+    image: hivesImage,
+    alt: 'A beekeeper in a white suit standing among blue and white hives in a green meadow',
+    title: 'Careful hive keeping',
+    text: 'We check on every colony each week through spring and summer. We look for a healthy queen, plenty of food and enough room to grow. Happy bees make better honey.',
+  },
+  {
+    image: inspectingImage,
+    alt: 'A beekeeper seen through leaves, lifting a honeycomb frame from a hive',
+    title: 'Harvesting only the surplus',
+    text: 'We only pull frames the bees have fully capped with wax, which means the honey is ripe. We always leave enough for the colony to thrive through winter.',
+  },
+  {
+    image: tendingImage,
+    alt: 'A beekeeper in a veil working at an open hive box beside tall grass',
+    title: 'Cold-extracted & hand-poured',
+    text: 'In our small honey house the frames are uncapped, spun and strained at room temperature, then poured straight into jars. No heat, no blending, no shortcuts.',
+  },
+];
+
+const values = [
+  {
+    icon: 'leaf',
+    title: 'Natural beekeeping',
+    text: 'No synthetic chemicals in the hives. We rely on strong genetics, good forage and gentle, organic treatments.',
+  },
+  {
+    icon: 'heart',
+    title: 'Pollinators first',
+    text: 'We plant wildflower strips, protect hedgerows and partner with neighboring farms to keep bees fed all season.',
+  },
+  {
+    icon: 'hexagon',
+    title: 'Zero waste',
+    text: 'Leftover wax cappings become our beeswax candles. Jars are glass and every shipping box is recyclable.',
+  },
+] as const;
+---
+
+<BaseLayout {...PAGES['/our-farm/']}>
+  <section class="banner">
+    <Image
+      src={meadowImage}
+      alt="Dozens of colorful hives spread across a green meadow with hills in the distance"
+      class="banner-bg"
+      widths={[640, 960, 1280, 1600, 1920]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="container-narrow banner-content">
+      <p class="eyebrow">Our farm</p>
+      <h1>Rooted in the meadow, run by family</h1>
+      <p class="lead">
+        For more than 25 years our family has kept bees in the rolling hills of Meadowbrook. Here is how we do it, and
+        why it matters.
+      </p>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Farm at a glance">
+    <div class="container stat-grid">
+      {
+        stats.map((s) => (
+          <div class="stat">
+            <strong>{s.value}</strong>
+            <span>{s.label}</span>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-narrow intro prose">
+      <p class="eyebrow">Our story</p>
+      <h2>It started with two hives and a curious grandfather</h2>
+      <p>
+        In 1998, Walter Hollis traded a few cords of firewood for two hives and a used smoker. He knew nothing about
+        bees, but he was patient and curious, and he wrote down everything. Those notebooks still sit on a shelf in our
+        honey house.
+      </p>
+      <p>
+        Today his granddaughter Margaret and her husband Daniel care for more than 120 colonies spread across four bee
+        yards: a clover meadow, an old apple orchard, a stretch of lavender and a woodland edge. Each site gives a honey
+        with its own color and flavor, and we keep them separate so you can taste the difference.
+      </p>
+      <p>
+        We're still small on purpose. It lets us know every hive, sell close to home, and put the health of our bees
+        ahead of volume.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <SectionHeading eyebrow="From hive to jar" title="How our honey is made" />
+      <ol class="steps">
+        {
+          steps.map((step, i) => (
+            <li class="step">
+              <Image
+                src={step.image}
+                alt={step.alt}
+                widths={[420, 640, 840]}
+                sizes="(max-width: 860px) 92vw, 380px"
+              />
+              <div class="step-body">
+                <span class="step-num">0{i + 1}</span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading
+        eyebrow="What we believe"
+        title="Good for the bees, good for the land"
+        intro="Healthy honey starts with a healthy landscape. These promises guide every decision we make."
+      />
+      <div class="values">
+        {
+          values.map((v) => (
+            <div class="value">
+              <span class="value-icon">
+                <Icon name={v.icon} size={26} />
+              </span>
+              <h3>{v.title}</h3>
+              <p>{v.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="container-narrow cta-inner">
+      <h2>Taste the meadow for yourself</h2>
+      <p class="lead">Browse this season's harvest or come visit us at the farm stand.</p>
+      <div class="actions">
+        <a href="/products/" class="btn btn-primary">Shop honey <Icon name="arrow-right" size={18} /></a>
+        <a href="/contact/" class="btn btn-light">Plan a visit</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .banner {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: min(70vh, 620px);
+    color: var(--color-cream);
+    text-align: center;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .banner :global(.banner-bg) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 60%;
+  }
+
+  .banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(rgb(43 26 14 / 0.45), rgb(43 26 14 / 0.75));
+  }
+
+  .banner-content {
+    display: grid;
+    justify-items: center;
+    gap: 1.1rem;
+    padding-block: 6rem;
+  }
+
+  .banner .eyebrow {
+    color: var(--color-honey-light);
+  }
+
+  .banner .lead {
+    color: rgb(255 250 240 / 0.88);
+    max-width: 52ch;
+  }
+
+  .stats {
+    background: var(--color-honey);
+    padding-block: 2.25rem;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1.5rem;
+    text-align: center;
+  }
+
+  .stat {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .stat strong {
+    font-family: var(--font-serif);
+    font-size: var(--step-4);
+    line-height: 1;
+  }
+
+  .stat span {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--color-brown-800);
+  }
+
+  .intro h2 {
+    font-size: var(--step-4);
+    margin-top: 0.6rem;
+  }
+
+  .steps {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+
+  @media (max-width: 860px) {
+    .steps {
+      grid-template-columns: 1fr;
+      max-width: 520px;
+      margin-inline: auto;
+    }
+  }
+
+  .step {
+    background: var(--color-white);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+  }
+
+  .step :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 3.4;
+    object-fit: cover;
+  }
+
+  .step-body {
+    position: relative;
+    padding: 2.25rem 1.6rem 1.8rem;
+  }
+
+  .step-num {
+    position: absolute;
+    top: -1.6rem;
+    left: 1.6rem;
+    display: grid;
+    place-items: center;
+    width: 3.2rem;
+    height: 3.5rem;
+    background: var(--color-honey);
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1.1rem;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  }
+
+  .step h3 {
+    font-size: var(--step-1);
+    margin-bottom: 0.6rem;
+  }
+
+  .step p {
+    color: var(--text-muted);
+    font-size: 0.97rem;
+  }
+
+  .values {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2.5rem;
+  }
+
+  .value {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 0.75rem;
+  }
+
+  .value-icon {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4.4rem;
+    background: var(--color-cream-300);
+    color: var(--color-honey-dark);
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  }
+
+  .value h3 {
+    font-size: var(--step-1);
+  }
+
+  .value p {
+    color: var(--text-muted);
+    max-width: 34ch;
+  }
+
+  .cta {
+    background: var(--color-brown);
+    color: var(--color-cream);
+    padding-block: clamp(4rem, 8vw, 6rem);
+    text-align: center;
+  }
+
+  .cta-inner {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+  }
+
+  .cta h2 {
+    font-size: var(--step-4);
+  }
+
+  .cta .lead {
+    color: rgb(255 250 240 / 0.75);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.85rem;
+    margin-top: 0.75rem;
+  }
+</style>

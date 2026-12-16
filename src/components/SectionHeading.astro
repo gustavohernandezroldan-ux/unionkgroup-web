@@ -1,0 +1,35 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  intro?: string;
+  align?: 'center' | 'left';
+}
+
+const { eyebrow, title, intro, align = 'center' } = Astro.props;
+---
+
+<div class:list={['section-heading', align]}>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <h2>{title}</h2>
+  {intro && <p class="lead">{intro}</p>}
+</div>
+
+<style>
+  .section-heading {
+    display: grid;
+    gap: 0.85rem;
+    margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
+    max-width: 44rem;
+  }
+
+  .center {
+    margin-inline: auto;
+    text-align: center;
+    justify-items: center;
+  }
+
+  .lead {
+    max-width: 56ch;
+  }
+</style>

@@ -1,0 +1,282 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Icon from '../components/Icon.astro';
+import { CONTACT, CONTACT_FORM, PAGES } from '../config';
+import { getProducts } from '../lib/utils';
+
+const { address } = CONTACT;
+const products = await getProducts();
+---
+
+<BaseLayout {...PAGES['/contact/']}>
+  <PageHeader
+    eyebrow="Contact us"
+    title="We'd love to hear from you"
+    intro="Questions about an order, wholesale or gift boxes, or planning a visit to the farm stand? Send us a note and we'll reply within one business day."
+  />
+
+  <section class="section contact">
+    <div class="container layout">
+      <form class="form" action={CONTACT_FORM.action} method={CONTACT_FORM.method}>
+        <div class="row">
+          <div class="field">
+            <label for="name">Your name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" required />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="phone">Phone <span class="opt">(optional)</span></label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" />
+          </div>
+          <div class="field">
+            <label for="topic">What's it about?</label>
+            <select id="topic" name="topic">
+              <option>General question</option>
+              <option>An order</option>
+              <option>Wholesale &amp; gifting</option>
+              <option>Visiting the farm</option>
+              {products.map((p) => <option>Product: {p.data.name}</option>)}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="6" required></textarea>
+        </div>
+        <!-- Honeypot: hidden from people, catches spam bots -->
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+        <button type="submit" class="btn btn-primary">Send message <Icon name="arrow-right" size={18} /></button>
+      </form>
+
+      <aside class="info">
+        <div class="card">
+          <h2>Visit the farm stand</h2>
+          <ul class="list">
+            <li>
+              <Icon name="map-pin" size={20} />
+              <address>
+                {address.street}<br />
+                {address.city}, {address.region}
+                {address.postalCode}<br />
+                {address.country}
+              </address>
+            </li>
+            <li>
+              <Icon name="mail" size={20} />
+              <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+            </li>
+            <li>
+              <Icon name="phone" size={20} />
+              <a href={`tel:${CONTACT.phone.replace(/[^\d+]/g, '')}`}>{CONTACT.phone}</a>
+            </li>
+          </ul>
+
+          <h3>Opening hours</h3>
+          <ul class="hours">
+            {
+              CONTACT.hours.map((h) => (
+                <li>
+                  <span>{h.days}</span>
+                  <span>{h.time}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        {
+          CONTACT.mapEmbed && (
+            <div class="map" data-map={CONTACT.mapEmbed}>
+              <div class="map-placeholder">
+                <Icon name="map-pin" size={32} />
+                <button type="button" class="btn btn-dark btn-sm" data-load-map>
+                  Show map
+                </button>
+                <a href={CONTACT.mapLink} target="_blank" rel="noopener noreferrer">
+                  Open in new tab
+                </a>
+              </div>
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // The map iframe only loads after a click, so third-party code never slows the page.
+  document.addEventListener('astro:page-load', () => {
+    const map = document.querySelector<HTMLElement>('[data-map]');
+    map?.querySelector('[data-load-map]')?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = map.dataset.map!;
+      iframe.title = 'Map showing the farm location';
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'no-referrer-when-downgrade';
+      map.replaceChildren(iframe);
+    });
+  });
+</script>
+
+<style>
+  .contact {
+    padding-top: 1rem;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .form {
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .form .btn {
+    justify-self: start;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (max-width: 560px) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .opt {
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+  }
+
+  .info {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .card {
+    padding: clamp(1.5rem, 4vw, 2rem);
+    background: var(--color-brown);
+    color: rgb(255 250 240 / 0.85);
+    border-radius: var(--radius-lg);
+  }
+
+  .card h2 {
+    font-size: var(--step-2);
+    color: var(--color-cream);
+    margin-bottom: 1.25rem;
+  }
+
+  .card h3 {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-honey-light);
+    margin: 1.75rem 0 0.8rem;
+  }
+
+  .list,
+  .hours {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .list li {
+    display: flex;
+    gap: 0.85rem;
+    align-items: flex-start;
+    word-break: break-word;
+  }
+
+  .list :global(svg) {
+    color: var(--color-honey);
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  .card a {
+    color: var(--color-cream);
+    text-decoration: none;
+  }
+
+  .card a:hover {
+    color: var(--color-honey-light);
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  .hours {
+    gap: 0.5rem;
+  }
+
+  .hours li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px dashed rgb(255 250 240 / 0.15);
+  }
+
+  .map {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    background:
+      repeating-linear-gradient(45deg, var(--color-cream-200) 0 12px, var(--color-cream) 12px 24px);
+  }
+
+  .map-placeholder {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 0.85rem;
+    height: 100%;
+    color: var(--accent-strong);
+    font-size: 0.9rem;
+  }
+
+  .map :global(iframe) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>

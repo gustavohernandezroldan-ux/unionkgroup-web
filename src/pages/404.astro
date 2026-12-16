@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PAGES } from '../config';
+import PageHeader from '../components/PageHeader.astro';
+---
+
+<BaseLayout {...PAGES['/404/']}>
+  <PageHeader
+    eyebrow="Error 404"
+    title="This page has buzzed off"
+    intro="We couldn't find what you were looking for. It may have moved, or the bees may have carried it away."
+  >
+    <div class="actions">
+      <a href="/" class="btn btn-dark">Back to home</a>
+      <a href="/products/" class="btn btn-outline">Browse the shop</a>
+    </div>
+  </PageHeader>
+  <div class="spacer"></div>
+</BaseLayout>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.85rem;
+    margin-top: 1rem;
+  }
+
+  .spacer {
+    height: clamp(3rem, 10vw, 8rem);
+  }
+</style>

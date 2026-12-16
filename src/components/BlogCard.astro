@@ -1,0 +1,109 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { formatDate, readingTime } from '../lib/utils';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  eager?: boolean;
+}
+
+const { post, eager = false } = Astro.props;
+const { title, description, pubDate, cover, coverAlt, tags } = post.data;
+const href = `/blog/${post.id}/`;
+---
+
+<article class="blog-card">
+  <a href={href} class="media" tabindex="-1" aria-hidden="true">
+    <Image
+      src={cover}
+      alt={coverAlt}
+      widths={[400, 600, 800]}
+      sizes="(max-width: 720px) 92vw, (max-width: 1100px) 46vw, 560px"
+      loading={eager ? 'eager' : 'lazy'}
+      transition:name={`post-cover-${post.id}`}
+    />
+  </a>
+  <div class="body">
+    <p class="meta">
+      {tags[0] && <span class="tag">{tags[0]}</span>}
+      <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{readingTime(post.body)} min read</span>
+    </p>
+    <h3><a href={href}>{title}</a></h3>
+    <p class="excerpt">{description}</p>
+  </div>
+</article>
+
+<style>
+  .blog-card {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+
+  .media {
+    display: block;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--color-cream-200);
+  }
+
+  .media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease);
+  }
+
+  .blog-card:hover .media :global(img) {
+    transform: scale(1.04);
+  }
+
+  .body {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .tag {
+    padding: 0.2rem 0.7rem;
+    background: var(--color-cream-300);
+    color: var(--color-brown);
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.75rem;
+  }
+
+  h3 {
+    font-size: var(--step-2);
+  }
+
+  h3 a {
+    color: var(--color-brown);
+    text-decoration: none;
+    background-image: linear-gradient(var(--color-honey), var(--color-honey));
+    background-size: 0 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.4s var(--ease);
+  }
+
+  .blog-card:hover h3 a {
+    background-size: 100% 2px;
+  }
+
+  .excerpt {
+    color: var(--text-muted);
+  }
+</style>
