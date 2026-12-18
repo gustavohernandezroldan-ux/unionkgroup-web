@@ -3,20 +3,17 @@ import { defineConfig, fontProviders } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
-// https://astro.build/config
 export default defineConfig({
-  // Change this to your production domain — used for sitemap, RSS and social cards.
-  site: 'https://beehives-honeybee-apiary.netlify.app',
+  site: 'https://unionkgroup.com',
+  publicDir: './public',
 
   integrations: [mdx(), sitemap()],
 
-  // Prefetch links on hover for near-instant page transitions.
   prefetch: {
     prefetchAll: true,
     defaultStrategy: 'hover',
   },
 
-  // Self-hosted fonts: downloaded at build time and served from your own domain.
   fonts: [
     {
       provider: fontProviders.fontsource(),
