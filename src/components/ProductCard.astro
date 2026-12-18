@@ -15,7 +15,7 @@ const { name, shortDescription, image, imageAlt, price, weight, category, inStoc
 const href = `/products/${product.id}/`;
 ---
 
-<article class="product-card">
+<article class="product-card product-card">
   <a href={href} class="media" tabindex="-1" aria-hidden="true">
     <Image
       src={image}
@@ -31,7 +31,7 @@ const href = `/products/${product.id}/`;
 
   <div class="body">
     <div class="meta">
-      <span class="price">{formatPrice(price)}</span>
+      <span class="price">{price > 0 ? formatPrice(price) : 'Consultar precio'}</span>
       <span class="weight">{weight}</span>
     </div>
     <h3>
@@ -39,7 +39,7 @@ const href = `/products/${product.id}/`;
     </h3>
     <p>{shortDescription}</p>
     <a href={href} class="btn btn-outline btn-sm view" aria-label={`View details: ${name}`}>
-      View Detail <Icon name="arrow-right" size={16} />
+      Ver detalle <Icon name="arrow-right" size={16} />
     </a>
   </div>
 </article>

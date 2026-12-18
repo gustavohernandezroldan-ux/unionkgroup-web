@@ -28,7 +28,7 @@ export interface OgCard {
   badge?: string;
 }
 
-/** Card slug for a URL path: '/' → 'index', '/products/raw-honeycomb/' → 'products/raw-honeycomb'. */
+/** Card slug for a URL path: '/' → 'index', '/products/raw-pinturacomb/' → 'products/raw-pinturacomb'. */
 export function ogSlug(pathname: string) {
   return pathname.replace(/\.html$/, '').replace(/^\/+|\/+$/g, '') || 'index';
 }
@@ -51,7 +51,7 @@ export async function getOgCards(): Promise<Map<string, OgCard>> {
       title: data.name,
       description: data.shortDescription,
       image: data.image,
-      eyebrow: data.category ?? 'The honey shop',
+      eyebrow: data.category ?? 'The pintura shop',
       badge: data.inStock ? formatPrice(data.price) : 'Sold out',
     });
   }
@@ -61,7 +61,7 @@ export async function getOgCards(): Promise<Map<string, OgCard>> {
       title: data.title,
       description: data.description,
       image: data.cover,
-      eyebrow: 'From the journal',
+      eyebrow: 'Consejos y novedades',
       badge: formatDate(data.pubDate),
     });
   }
@@ -75,8 +75,8 @@ export async function getOgCards(): Promise<Map<string, OgCard>> {
 
 const COLORS = {
   cream: '#fffaf0',
-  honey: '#e9a321',
-  honeyDark: '#b8740f',
+  pintura: '#e9a321',
+  pinturaDark: '#b8740f',
   brown: '#2b1a0e',
   muted: '#75604b',
   border: '#ead9b8',
@@ -101,9 +101,9 @@ function loadFonts() {
 
 /** The logo mark from src/components/Logo.astro, as a standalone SVG. */
 const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="64" height="64">
-  <path d="M24 2 43 13v22L24 46 5 35V13z" fill="${COLORS.honey}"/>
+  <path d="M24 2 43 13v22L24 46 5 35V13z" fill="${COLORS.pintura}"/>
   <ellipse cx="24" cy="26" rx="7" ry="9" fill="${COLORS.brown}"/>
-  <path d="M17.4 23h13.2M17.2 28h13.6" stroke="${COLORS.honey}" stroke-width="2.4"/>
+  <path d="M17.4 23h13.2M17.2 28h13.6" stroke="${COLORS.pintura}" stroke-width="2.4"/>
   <ellipse cx="17.5" cy="17" rx="5" ry="3.4" transform="rotate(-30 17.5 17)" fill="${COLORS.cream}" opacity=".92"/>
   <ellipse cx="30.5" cy="17" rx="5" ry="3.4" transform="rotate(30 30.5 17)" fill="${COLORS.cream}" opacity=".92"/>
   <circle cx="24" cy="16" r="3.6" fill="${COLORS.brown}"/>
@@ -154,7 +154,7 @@ export async function renderOgCard(card: OgCard, siteHost: string): Promise<Buff
       ? [
           h(
             'div',
-            { fontFamily: 'Figtree', fontWeight: 600, fontSize: 20, letterSpacing: 3, color: COLORS.honeyDark, marginBottom: 16 },
+            { fontFamily: 'Figtree', fontWeight: 600, fontSize: 20, letterSpacing: 3, color: COLORS.pinturaDark, marginBottom: 16 },
             card.eyebrow.toUpperCase(),
           ),
         ]
@@ -190,7 +190,7 @@ export async function renderOgCard(card: OgCard, siteHost: string): Promise<Buff
               fontWeight: 600,
               fontSize: 22,
               color: COLORS.brown,
-              background: COLORS.honey,
+              background: COLORS.pintura,
               borderRadius: 999,
               padding: '10px 24px',
             },
@@ -209,11 +209,11 @@ export async function renderOgCard(card: OgCard, siteHost: string): Promise<Buff
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '56px 64px 52px 72px',
-        borderTop: `14px solid ${COLORS.honey}`,
+        borderTop: `14px solid ${COLORS.pintura}`,
       },
       [brand, body, footer],
     ),
-    h('div', { width: 10, height: OG_HEIGHT, background: COLORS.honey }),
+    h('div', { width: 10, height: OG_HEIGHT, background: COLORS.pintura }),
     h('img', { width: PHOTO_WIDTH - 10, height: OG_HEIGHT, objectFit: 'cover' }, undefined, {
       src: photoUri,
       width: PHOTO_WIDTH - 10,

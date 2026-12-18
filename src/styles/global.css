@@ -1,5 +1,6 @@
+@import "./unionk-theme.css";
 /* ==========================================================================
-   Beehives Honeybee Apiary — design tokens & base styles
+   Unión K Group — design tokens & base styles
    Change the colors below to re-brand the whole theme.
    ========================================================================== */
 
@@ -457,4 +458,14 @@ a:hover {
 .field textarea {
   resize: vertical;
   min-height: 9rem;
+}
+
+
+/* Inter */
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter_18pt-SemiBoldItalic.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
 }

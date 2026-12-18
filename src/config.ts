@@ -1,131 +1,112 @@
 /**
- * Site-wide settings. Edit this file to make the theme your own —
- * every page reads its farm name, contact details and links from here.
+ * Configuración general del sitio web de Unión K Group.
  */
 
 import heroImage from "./assets/images/home/hero-apiary.jpg";
 import beekeeperImage from "./assets/images/home/beekeeper-frame.jpg";
 import meadowImage from "./assets/images/farm/hive-meadow.jpg";
 import inspectingImage from "./assets/images/farm/inspecting-frame.jpg";
-import hivesImage from "./assets/images/farm/beekeeper-hives.jpg";
-import tendingImage from "./assets/images/farm/tending-the-hives.jpg";
+import productosImage from "./assets/images/home/beekeeper-frame.jpg";
+import tendingImage from "./assets/images/farm/beekeeper-hives.jpg";
 import galleryImage from "./assets/images/gallery/01.jpg";
 
 export const SITE = {
-  name: "Beehives Honeybee Apiary",
-  shortName: "Beehives",
-  tagline: "Raw honey, straight from our hives",
-  description:
-    "Small-batch raw honey, honeycomb and beeswax goods from a family apiary. Unheated, unfiltered and harvested by hand.",
-  /** Used for <html lang> and price formatting. */
-  locale: "en-US",
-  /** ISO 4217 currency code used to format product prices. */
+  name: "UNIÓN-K",
+  shortName: "UNIÓN-K",
+  tagline: "¡Si es UNIÓN-K, es bueno!",
+  description: "Fábrica de brochas y artículos para pintar. Calidad profesional para resultados impecables.",
+  locale: "es-VE",
   currency: "USD",
 } as const;
 
 export const CONTACT = {
-  email: "hello@example.com",
-  phone: "+1 (555) 012-3456",
+  email: "ventas@unionkgroup.com",
+  phone: "+58 424-260-2655",
   address: {
-    street: "1428 Clover Hollow Road",
-    city: "Meadowbrook",
+    street: "Zona Industrial, Galpón 5 y 6",
+    city: "Cúa, Edo. Miranda",
     region: "VT",
     postalCode: "05001",
-    country: "USA",
+    country: "Venezuela",
   },
   hours: [
-    { days: "Fri – Sat", time: "9:00 am – 5:00 pm" },
-    { days: "Sunday", time: "10:00 am – 3:00 pm" },
-    { days: "Mon – Thu", time: "By appointment" },
+    { days: "Vie – Sáb", time: "9:00 am – 5:00 pm" },
+    { days: "Domingo", time: "10:00 am – 3:00 pm" },
+    { days: "Lun – Jue", time: "Con cita previa" },
   ],
-  /** Opens in a new tab from the contact page. */
   mapLink:
-    "https://www.openstreetmap.org/?mlat=43.6615&mlon=-72.3687#map=13/43.6615/-72.3687",
-  /**
-   * Embedded map — only loaded after the visitor clicks "Show map",
-   * so it never slows down the page. Set to '' to hide the map.
-   */
-  mapEmbed:
-    "https://www.openstreetmap.org/export/embed.html?bbox=-72.42%2C43.63%2C-72.31%2C43.69&layer=mapnik&marker=43.6615%2C-72.3687",
+    "https://www.openstreetmap.org/?mlat=10.1622&mlon=-66.8853#map=13/10.1622/-66.8853",
+  /** Dejamos el mapa oculto por ahora hasta tener la ubicación exacta. */
+  mapEmbed: "",
 } as const;
 
-/**
- * The contact form posts to any form backend (Formspree, Web3Forms, Netlify Forms, Basin…).
- * Replace `action` with the endpoint your provider gives you.
- */
 export const CONTACT_FORM = {
-  action: "https://formspree.io/f/xaeozobk",
+  action: "",
   method: "POST",
 } as const;
 
 export const NAV_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Our Farm", href: "/our-farm/" },
-  { label: "Products", href: "/products/" },
-  { label: "Reviews", href: "/reviews/" },
-  { label: "Blog", href: "/blog/" },
-  { label: "Gallery", href: "/gallery/" },
-  { label: "Contact", href: "/contact/" },
+  { label: "Inicio", href: "/" },
+  { label: "Nosotros", href: "/our-farm/" },
+  { label: "Productos", href: "/products/" },
+  { label: "Reseñas", href: "/reviews/" },
+  { label: "Novedades", href: "/blog/" },
+  { label: "Galería", href: "/gallery/" },
+  { label: "Contacto", href: "/contact/" },
 ] as const;
 
-/** Leave `href` empty ('') to hide a network. */
+/** Si quieres ocultar alguna red, deja href vacío: "" */
 export const SOCIAL_LINKS = [
-  { label: "Instagram", icon: "instagram", href: "https://instagram.com/" },
-  { label: "Facebook", icon: "facebook", href: "https://facebook.com/" },
-  { label: "YouTube", icon: "youtube", href: "https://youtube.com/" },
+  { label: "Instagram", icon: "instagram", href: "" },
+  { label: "Facebook", icon: "facebook", href: "" },
+  { label: "YouTube", icon: "youtube", href: "" },
 ] as const;
 
-/**
- * Search & social-share details for the fixed pages. `title` and `description`
- * are used for the <title>, meta description and the link-preview card that
- * appears when someone shares the page; `image` is the photo on that card.
- * Products and blog posts take theirs from their own frontmatter.
- */
 export const PAGES = {
   "/": {
-    title: undefined, // the home page uses SITE.name and SITE.tagline
+    title: undefined,
     description: SITE.description,
     image: heroImage,
   },
   "/our-farm/": {
-    title: "Our Farm",
+    title: "Nosotros",
     description:
-      "Meet the family and the bees behind Beehives Honeybee Apiary. Three generations of natural beekeeping.",
+      "Conoce Unión K Group, fábrica de brochas y artículos para pintar en Venezuela.",
     image: meadowImage,
   },
   "/products/": {
-    title: "Shop Raw Honey",
+    title: "Catálogo de Productos",
     description:
-      "Shop raw wildflower honey, honeycomb, creamed honey, infused honey, gift sets and beeswax candles, straight from our family apiary.",
+      "Explora nuestras brochas, rodillos y artículos para pintar. Consulta y realiza tu pedido por WhatsApp.",
     image: inspectingImage,
   },
   "/reviews/": {
-    title: "Customer Reviews",
+    title: "Reseñas de Clientes",
     description:
-      "Read what our customers say about our raw honey, honeycomb and beeswax goods.",
+      "Opiniones de clientes sobre los productos de Unión K Group.",
     image: beekeeperImage,
   },
   "/blog/": {
-    title: "Blog",
+    title: "Novedades",
     description:
-      "Stories from the apiary: beekeeping seasons, honey guides, recipes and tips for helping pollinators.",
-    image: hivesImage,
+      "Consejos de pintura, cuidado de brochas y novedades de Unión K Group.",
+    image: productosImage,
   },
   "/gallery/": {
-    title: "Gallery",
+    title: "Galería",
     description:
-      "A look around our apiary: the bees, the hives, the harvest and the farm stand.",
+      "Fotos de nuestros productos, fábrica y acabados de pintura.",
     image: galleryImage,
   },
   "/contact/": {
-    title: "Contact",
+    title: "Contacto",
     description:
-      "Questions about our honey, wholesale orders or visiting the farm? Get in touch with Beehives Honeybee Apiary.",
+      "¿Consultas sobre productos o pedidos al mayor? Contáctanos por WhatsApp o correo.",
     image: tendingImage,
   },
   "/404/": {
-    title: "Page not found",
-    description: "This page buzzed off.",
+    title: "Página no encontrada",
+    description: "Esta página no existe.",
     image: heroImage,
   },
 } as const;

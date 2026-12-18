@@ -43,7 +43,7 @@ const schema = {
   ...(category && { category }),
   offers: {
     '@type': 'Offer',
-    price: price.toFixed(2),
+    price: price > 0 ? price.toFixed(2) : '0.00',
     priceCurrency: SITE.currency,
     availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     url: new URL(`/products/${product.id}/`, Astro.site).href,
@@ -57,7 +57,7 @@ const schema = {
 <BaseLayout title={name} description={shortDescription} image={image} type="product" schema={schema}>
   <div class="container crumbs-wrap">
     <nav aria-label="Breadcrumb" class="crumbs">
-      <a href="/">Home</a>
+      <a href="/">Inicio</a>
       <span aria-hidden="true">/</span>
       <a href="/products/">Products</a>
       <span aria-hidden="true">/</span>
@@ -126,7 +126,7 @@ const schema = {
         )
       }
       <p class="price">
-        {formatPrice(price)}
+        {price > 0 ? formatPrice(price) : 'Consultar precio'}
         <span class="weight">/ {weight}</span>
       </p>
       <p class="short">{shortDescription}</p>
@@ -143,14 +143,14 @@ const schema = {
           </a>
         ) : (
           <a href="/contact/" class="btn btn-outline btn-block buy">
-            Ask about the next harvest
+            Ask about the next producción
           </a>
         )
       }
 
       <ul class="perks">
         <li><Icon name="leaf" size={18} /> Raw, unheated &amp; unfiltered</li>
-        <li><Icon name="hexagon" size={18} /> From our own hives</li>
+        <li><Icon name="hexagon" size={18} /> From our own pintura</li>
         <li><Icon name="truck" size={18} /> Carefully packed in recyclable materials</li>
       </ul>
     </div>
@@ -324,7 +324,7 @@ const schema = {
   }
 
   .thumbs button[aria-pressed='true'] {
-    border-color: var(--color-honey);
+    border-color: var(--color-pintura);
     opacity: 1;
   }
 

@@ -1,0 +1,119 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PAGES } from '../../config';
+import PageHeader from '../../components/PageHeader.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { getProducts } from '../../lib/utils';
+
+// Every product in src/content/products/ is listed automatically. No pagination.
+const products = await getProducts();
+---
+
+<BaseLayout {...PAGES['/products/']}>
+  <PageHeader
+    eyebrow="The pintura shop"
+    title="This season's producción"
+    intro="Raw, unheated and bottled by hand. Choose a jar below to read the tasting notes and order."
+  />
+
+  <section class="section shop">
+    <div class="container">
+      <p class="count">{products.length} products</p>
+      
+  <div id="catalog-filters" class="catalog-filters">
+    <button type="button" class="filter-btn active" data-filter="all">Todos los productos</button>
+    <button type="button" class="filter-btn" data-filter="brochas">Brochas</button>
+    <button type="button" class="filter-btn" data-filter="fundas">Fundas</button>
+    <button type="button" class="filter-btn" data-filter="rodillos">Rodillos y Repuestos</button>
+    <button type="button" class="filter-btn" data-filter="kits">Kits para pintar</button>
+    <button type="button" class="filter-btn" data-filter="albanileria">Albañilería</button>
+    <button type="button" class="filter-btn" data-filter="pega-sold">Línea Pega Sold</button>
+  </div>
+<div class="product-grid">
+        {products.map((product, i) => <ProductCard product={product} eager={i < 3} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .shop {
+    padding-top: 1rem;
+  }
+
+  .count {
+    margin-bottom: 1.25rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.75rem;
+  }
+</style>
+
+  <style is:inline>
+    .catalog-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 0 0 1.75rem;
+    }
+    .filter-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      padding: 0.55rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .filter-btn:hover { border-color: #1d4ed8; color: #1d4ed8; }
+    .filter-btn.active {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #fff;
+    }
+  </style>
+  <script is:inline>
+    (function () {
+      function segmentOf(cat) {
+        const c = (cat || '').toLowerCase();
+        if (c.includes('pega')) return 'pega-sold';
+        if (c.includes('brocha')) return 'brochas';
+        if (c.includes('funda')) return 'fundas';
+        if (c.includes('kit')) return 'kits';
+        if (c.includes('rodillo') || c.includes('repuesto')) return 'rodillos';
+        if (c.includes('albañil') || c.includes('albanil') || c.includes('ferreter') || c.includes('complemento')) return 'albanileria';
+        return 'otros';
+      }
+      const cards = Array.from(document.querySelectorAll('[data-category]'));
+      cards.forEach(card => {
+        card.dataset.segment = segmentOf(card.dataset.category);
+      });
+      const buttons = Array.from(document.querySelectorAll('.filter-btn'));
+      function applyFilter(seg) {
+        buttons.forEach(b => b.classList.toggle('active', b.dataset.filter === seg));
+        cards.forEach(card => {
+          const show = seg === 'all' || card.dataset.segment === seg;
+          card.style.display = show ? '' : 'none';
+        });
+      }
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const seg = btn.dataset.filter || 'all';
+          applyFilter(seg);
+          const url = new URL(window.location.href);
+          if (seg === 'all') url.searchParams.delete('cat');
+          else url.searchParams.set('cat', seg);
+          window.history.replaceState({}, '', url);
+        });
+      });
+      const param = new URLSearchParams(window.location.search).get('cat');
+      if (param) applyFilter(param);
+    })();
+  </script>

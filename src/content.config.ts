@@ -5,12 +5,12 @@ import { z } from 'astro/zod';
 /**
  * Products — one folder per product inside `src/content/products/`:
  *
- *   src/content/products/my-honey/
+ *   src/content/products/my-pintura/
  *     index.mdx      ← frontmatter + product description
  *     main.jpg       ← main product image
  *     gallery-1.jpg  ← up to 3 extra images
  *
- * The folder name becomes the URL: /products/my-honey/
+ * The folder name becomes the URL: /products/my-pintura/
  */
 const products = defineCollection({
   loader: glob({
@@ -53,7 +53,7 @@ const blog = defineCollection({
       updatedDate: z.coerce.date().optional(),
       cover: image(),
       coverAlt: z.string(),
-      author: z.string().default('The Beehives Team'),
+      author: z.string().default('The Unión K Group Team'),
       tags: z.array(z.string()).default([]),
       draft: z.boolean().default(false),
     }),

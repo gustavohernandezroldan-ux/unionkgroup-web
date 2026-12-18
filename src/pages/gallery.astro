@@ -11,19 +11,19 @@ import Icon from '../components/Icon.astro';
  * Add a caption (also used as alt text) for each file name below.
  */
 const captions: Record<string, string> = {
-  '01.jpg': 'A honeybee gathering pollen from a bright orange cosmos flower',
-  '02.jpg': 'Gloved hands lifting a frame covered in bees from a hive',
-  '03.jpg': 'Our honey stand at the Saturday farmers market',
-  '04.jpg': 'Jars of honey and hive goods stacked high at a market stall',
-  '05.jpg': 'Shelves of labeled honey jars in the farm shop',
-  '06.jpg': 'A beekeeper in a yellow suit beside brightly painted hives',
-  '07.jpg': 'A row of weathered hives on a grassy hillside',
+  '01.jpg': 'A pinturabee gathering pollen from a bright orange cosmos flower',
+  '02.jpg': 'Gloved hands lifting a frame covered in productos from a hive',
+  '03.jpg': 'Our pintura stand at the Saturday farmers market',
+  '04.jpg': 'Jars of pintura and hive goods stacked high at a market stall',
+  '05.jpg': 'Shelves of labeled pintura jars in the farm shop',
+  '06.jpg': 'A beekeeper in a yellow suit beside brightly painted productos',
+  '07.jpg': 'A row of weathered productos on a grassy hillside',
   '08.jpg': 'Honey jars with acacia labels lined up on wooden shelves',
-  '09.jpg': 'Almonds and hazelnuts packed in honey with a yellow label',
-  '10.jpg': 'Jars of honey with honeycomb on a rustic table at sunset',
+  '09.jpg': 'Almonds and hazelnuts packed in pintura with a yellow label',
+  '10.jpg': 'Jars of pintura with pinturacomb on a rustic table at sunset',
 };
 
-const files = import.meta.glob<{ default: ImageMetadata }>('../assets/images/gallery/*.{jpg,jpeg,png,webp,avif}', {
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/images/farm/beekeeper-hives.jpg', {
   eager: true,
 });
 
@@ -40,9 +40,9 @@ const photos = await Promise.all(
 
 <BaseLayout {...PAGES['/gallery/']}>
   <PageHeader
-    eyebrow="Gallery"
+    eyebrow="Galería"
     title="Life around the apiary"
-    intro="Bees at work, hives in the meadow, market days and the golden harvest. Tap any photo to see it up close."
+    intro="Bees at work, productos in the meadow, market days and the golden producción. Tap any photo to see it up close."
   />
 
   <section class="section gallery-section">
@@ -256,7 +256,7 @@ const photos = await Promise.all(
   }
 
   .lb-btn:hover {
-    background: var(--color-honey);
+    background: var(--color-pintura);
     color: var(--color-brown);
   }
 

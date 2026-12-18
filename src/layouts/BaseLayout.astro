@@ -8,6 +8,7 @@ import { SITE } from '../config';
 import defaultOgImage from '../assets/images/home/hero-apiary.jpg';
 import { getOgCards, ogSlug, OG_WIDTH, OG_HEIGHT } from '../lib/og';
 import '../styles/global.css';
+import '../styles/unionk-theme.css';
 
 interface Props {
   title?: string;
@@ -46,6 +47,7 @@ const ogSrc = hasCard
   : (await getImage({ src: image, width: OG_WIDTH, height: OG_HEIGHT, format: 'jpg', fit: 'cover' })).src;
 const ogUrl = new URL(ogSrc, Astro.site);
 const ogAlt = hasCard ? `${title ?? SITE.name}: ${description}` : (title ?? SITE.name);
+import MusicPlayer from '../components/MusicPlayer.astro';
 ---
 
 <!doctype html>
@@ -56,10 +58,9 @@ const ogAlt = hasCard ? `${title ?? SITE.name}: ${description}` : (title ?? SITE
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="icon" type="image/png" href="/logo-unionk.png" />    <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} Blog`} href="/rss.xml" />
-    <meta name="theme-color" content="#e9a321" />
+    <meta name="theme-color" content="#0049A6" />
     <meta name="generator" content={Astro.generator} />
 
     <!-- Open Graph / social link previews -->
@@ -91,11 +92,13 @@ const ogAlt = hasCard ? `${title ?? SITE.name}: ${description}` : (title ?? SITE
     <ClientRouter />
   </head>
   <body>
-    <a href="#main" class="skip-link">Skip to content</a>
+    <a href="#main" class="skip-link">Saltar al contenido</a>
     <Header />
     <main id="main">
       <slot />
     </main>
     <Footer />
-  </body>
+  <script is:inline src="/uk-global.js?v=3"></script>
+  <MusicPlayer />
+</body>
 </html>

@@ -1,0 +1,148 @@
+/* Fuentes externas de respaldo: Inter regular/medium y Orbitron (respaldo de Conthrax) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,600&family=Orbitron:wght@700;900&display=swap');
+
+/* Tipografía principal del manual: CONTHRAX (solo títulos) */
+@font-face {
+  font-family: 'Conthrax';
+  src: url('/fonts/Conthrax-SemiBold.woff2') format('woff2'),
+       url('/fonts/Conthrax-SemiBold.ttf') format('truetype');
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Tipografía secundaria del manual: INTER SemiBold Italic (archivo local en public/fonts) */
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter_18pt-SemiBoldItalic.ttf') format('truetype');
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --unionk-blue: #0049A6;
+  --unionk-yellow: #FDE047;
+  --unionk-black: #1D1D1B;
+  --unionk-white: #FFFFFF;
+
+  /* Variables base de la plantilla */
+  --color-primary: #0049A6;
+  --color-accent: #FDE047;
+  --color-bg: #FFFFFF;
+  --color-text: #1D1D1B;
+  --primary: #0049A6;
+  --accent: #FDE047;
+  --bg: #FFFFFF;
+  --text: #1D1D1B;
+  --color-surface: #FFFFFF;
+  --color-border: #0049A6;
+
+  /* JERARQUÍA TIPOGRÁFICA:
+     - Inter para todo el cuerpo/texto/UI
+     - Conthrax (u Orbitron) SOLO para títulos */
+  --font-heading: 'Conthrax', 'Orbitron', 'Arial Black', sans-serif !important;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif !important;
+  --font-secondary: 'Inter', system-ui, sans-serif !important;
+}
+
+/* Texto general en Inter */
+html, body {
+  background-color: #FFFFFF !important;
+  color: #1D1D1B !important;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+}
+
+body p, body li, body span, body div, body a, body input, body textarea, body select {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+}
+
+/* Títulos principales en Conthrax inclinados 10° a la derecha (según manual) */
+h1, h2, h3, .font-heading {
+  font-family: 'Conthrax', 'Orbitron', 'Arial Black', sans-serif !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em;
+}
+
+h1, h2 {
+  display: inline-block;
+  transform: skewX(-10deg);
+  color: #1D1D1B;
+}
+
+/* Subtítulos, botones y énfasis en Inter SemiBold Italic */
+h4, h5, h6, .subtitle, .tagline, button, .btn, .badge, .tag {
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 600 !important;
+  font-style: italic;
+}
+
+/* Cabecera blanca con línea inferior amarilla mantequilla */
+header {
+  background-color: #FFFFFF !important;
+  border-bottom: 4px solid #FDE047 !important;
+  box-shadow: none !important;
+}
+
+/* Logo sin sombras ni efectos (según manual) */
+header img, .unionk-logo {
+  height: 46px !important;
+  width: auto !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+/* Navegación en Inter */
+header nav a {
+  color: #1D1D1B !important;
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 600 !important;
+  font-style: normal !important;
+}
+header nav a:hover {
+  color: #0049A6 !important;
+}
+
+/* Botones y enlaces de WhatsApp en azul eléctrico */
+a[href*="wa.me"],
+button[type="submit"],
+.btn-primary,
+.button-primary,
+a.button {
+  background-color: #0049A6 !important;
+  color: #FFFFFF !important;
+  border: 2px solid #0049A6 !important;
+  border-radius: 8px !important;
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 600 !important;
+  font-style: italic !important;
+  box-shadow: none !important;
+  transition: all 0.2s ease;
+}
+
+a[href*="wa.me"]:hover,
+button[type="submit"]:hover,
+.btn-primary:hover,
+.button-primary:hover {
+  background-color: #FDE047 !important;
+  color: #1D1D1B !important;
+  border-color: #0049A6 !important;
+}
+
+/* Pie de página en negro puro #1D1D1B */
+footer {
+  background-color: #1D1D1B !important;
+  color: #FFFFFF !important;
+  border-top: 4px solid #FDE047 !important;
+  font-family: 'Inter', sans-serif !important;
+}
+footer a {
+  color: #FDE047 !important;
+}
+
+/* Precios y etiquetas destacadas */
+[class*="price"], .price {
+  color: #0049A6 !important;
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 600 !important;
+}

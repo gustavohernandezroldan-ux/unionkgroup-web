@@ -1,0 +1,138 @@
+<div id="uk-music-bar" class="uk-music-bar" aria-label="Reproductor de música Unión K">
+  <audio id="uk-audio" src="/audio/unionk.mp3" loop preload="auto"></audio>
+
+  <div class="uk-music-controls">
+    <button id="uk-btn-play" class="uk-music-btn" type="button" title="Play / Pausa">▶</button>
+    <button id="uk-btn-mute" class="uk-music-btn" type="button" title="Silenciar / Activar">🔊</button>
+    <input id="uk-volume" class="uk-volume" type="range" min="0" max="1" step="0.05" value="0.55" />
+    <span id="uk-status" class="uk-status">Cargando…</span>
+  </div>
+</div>
+
+<style>
+  .uk-music-bar { position: fixed; right: 16px; bottom: 16px; z-index: 99999; display: flex; align-items: center; }
+  .uk-music-controls { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: #0f172a; border: 2px solid #facc15; box-shadow: 0 10px 28px rgba(15,23,42,.35); font-family: 'Inter', system-ui, sans-serif; }
+  .uk-music-btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #1d4ed8; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; display: grid; place-items: center; }
+  .uk-music-btn.muted { background: #64748b; }
+  .uk-volume { width: 72px; accent-color: #facc15; cursor: pointer; }
+  .uk-status { color: #fde047; font-size: 11px; font-weight: 700; white-space: nowrap; padding-right: 4px; }
+</style>
+
+<script is:inline>
+(function () {
+  function initMusic() {
+    var audio = document.getElementById('uk-audio');
+    var playBtn = document.getElementById('uk-btn-play');
+    var muteBtn = document.getElementById('uk-btn-mute');
+    var vol = document.getElementById('uk-volume');
+    var status = document.getElementById('uk-status');
+    var bar = document.getElementById('uk-music-bar');
+    if (!audio || !playBtn || !bar || bar.dataset.bound) return;
+    bar.dataset.bound = '1';
+
+    var userPaused = false;
+
+    function setStatus(txt) { if (status) status.textContent = txt; }
+    function setPlayIcon() { playBtn.textContent = audio.paused ? '▶' : '⏸'; }
+    function setMuteIcon() {
+      if (!muteBtn) return;
+      if (audio.muted || audio.volume === 0) { muteBtn.textContent = '🔇'; muteBtn.classList.add('muted'); }
+      else { muteBtn.textContent = '🔊'; muteBtn.classList.remove('muted'); }
+    }
+
+    audio.volume = vol ? parseFloat(vol.value) : 0.55;
+    audio.muted = false;
+    setMuteIcon();
+    setPlayIcon();
+
+    audio.addEventListener('loadedmetadata', function () {
+      setStatus('Listo · ' + Math.round(audio.duration || 0) + 's');
+      console.log('Audio cargado OK:', audio.src, audio.duration);
+    });
+    audio.addEventListener('canplay', function () {
+      if (audio.paused) setStatus('Listo');
+    });
+    audio.addEventListener('playing', function () {
+      setStatus('♪ Sonando');
+      setPlayIcon();
+    });
+    audio.addEventListener('pause', function () {
+      setPlayIcon();
+      if (audio.currentTime > 0) setStatus('Pausado');
+    });
+    audio.addEventListener('error', function () {
+      var code = audio.error ? audio.error.code : '?';
+      setStatus('⚠ Error ' + code);
+      console.error('Audio error code:', code, audio.error);
+    });
+
+    function startAudio() {
+      userPaused = false;
+      window.__ukPendingPlay = false;
+      audio.muted = false;
+      if (audio.volume === 0) audio.volume = 0.55;
+      setStatus('Cargando…');
+      var p = audio.play();
+      if (p && p.catch) {
+        p.then(function () {
+          setStatus('♪ Sonando');
+          setPlayIcon();
+        }).catch(function (err) {
+          setStatus('⚠ ' + (err && err.name ? err.name : 'Bloqueado'));
+          console.warn('play() rechazado:', err);
+        });
+      }
+    }
+
+    // Autoplay al cargar (si el navegador lo permite)
+    audio.load();
+    audio.play().then(function () {
+      setStatus('♪ Sonando');
+      setPlayIcon();
+    }).catch(function (err) {
+      console.log('Autoplay bloqueado:', err && err.name);
+      setStatus('Toca ▶ para música');
+      window.__ukPendingPlay = true;
+    });
+
+    // Si estaba bloqueado, arranca al primer clic/toque/scroll
+    ['pointerdown', 'click', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) {
+      window.addEventListener(ev, function () {
+        if (!window.__ukPendingPlay || userPaused) return;
+        window.__ukPendingPlay = false;
+        audio.play().then(function () {
+          setStatus('♪ Sonando');
+          setPlayIcon();
+        }).catch(function () {});
+      }, { once: true, passive: true });
+    });
+
+    playBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (audio.paused) {
+        startAudio();
+      } else {
+        userPaused = true;
+        audio.pause();
+        setPlayIcon();
+      }
+    });
+
+    if (muteBtn) muteBtn.addEventListener('click', function () {
+      audio.muted = !audio.muted;
+      setMuteIcon();
+    });
+
+    if (vol) vol.addEventListener('input', function () {
+      var v = parseFloat(vol.value);
+      audio.volume = v;
+      audio.muted = (v === 0);
+      setMuteIcon();
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initMusic);
+  else initMusic();
+  document.addEventListener('astro:page-load', initMusic);
+})();
+</script>
