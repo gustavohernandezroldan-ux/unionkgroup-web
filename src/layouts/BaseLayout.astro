@@ -1,27 +1,20 @@
 ---
 import type { ImageMetadata } from 'astro';
 import { ClientRouter } from 'astro:transitions';
-import { Font, getImage } from 'astro:assets';
+import { Font } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import MusicPlayer from '../components/MusicPlayer.astro';
 import { SITE } from '../config';
-import defaultOgImage from '../assets/images/home/hero-apiary.jpg';
-import { getOgCards, ogSlug, OG_WIDTH, OG_HEIGHT } from '../lib/og';
 import '../styles/global.css';
 import '../styles/unionk-theme.css';
 
 interface Props {
   title?: string;
   description?: string;
-  /**
-   * Photo for pages without a generated share card (see src/lib/og.ts).
-   * Pages listed in `PAGES`, products and blog posts get a branded card automatically.
-   */
   image?: ImageMetadata;
   type?: 'website' | 'article' | 'product';
-  /** Optional JSON-LD structured data object(s). */
   schema?: Record<string, unknown> | Record<string, unknown>[];
-  /** Article dates, for blog posts. */
   publishedTime?: Date;
   modifiedTime?: Date;
 }
@@ -29,7 +22,6 @@ interface Props {
 const {
   title,
   description = SITE.description,
-  image = defaultOgImage,
   type = 'website',
   schema,
   publishedTime,
@@ -39,11 +31,10 @@ const {
 const pageTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
-// Social share image: the generated card for this page, or a cropped photo as a fallback.
-const ogSrc = '/og-unionk.jpg';
+const OG_WIDTH = 1200;
+const OG_HEIGHT = 630;
 const ogUrl = new URL('/og-unionk.jpg', Astro.site);
-const ogAlt = hasCard ? `${title ?? SITE.name}: ${description}` : (title ?? SITE.name);
-import MusicPlayer from '../components/MusicPlayer.astro';
+const ogAlt = title ?? SITE.name;
 ---
 
 <!doctype html>
@@ -54,7 +45,8 @@ import MusicPlayer from '../components/MusicPlayer.astro';
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-<link rel="icon" type="image/png" href="/logo-unionk.png" />    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" type="image/png" href="/logo-unionk.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} Blog`} href="/rss.xml" />
     <meta name="theme-color" content="#0049A6" />
     <meta name="generator" content={Astro.generator} />
@@ -94,7 +86,7 @@ import MusicPlayer from '../components/MusicPlayer.astro';
       <slot />
     </main>
     <Footer />
-  <script is:inline src="/uk-global.js?v=3"></script>
-  <MusicPlayer />
-</body>
+    <script is:inline src="/uk-global.js?v=3"></script>
+    <MusicPlayer />
+  </body>
 </html>
