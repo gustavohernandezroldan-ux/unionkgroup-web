@@ -1,7 +1,7 @@
 ---
 name: 'Mini Rodillo con Repuesto 2 pulg'
 shortDescription: 'Mini rodillo completo de 2\ con repuesto incluido.'
-image: ./principal-nueva.jpg
+image: ./main.jpg
 imageAlt: 'Mini Rodillo con Repuesto 2\ UNIÓN-K'
 gallery:
   - ./main-1.jpg
