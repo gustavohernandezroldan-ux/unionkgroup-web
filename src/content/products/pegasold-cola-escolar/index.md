@@ -6,7 +6,7 @@ imageAlt: "PegaSold Cola Escolar - UNIÓN-K / Pega Sold"
 gallery: []
 price: 0
 weight: "Pres: 70g (Caja x50) | 125g (Caja x50)"
-purchaseLink: "https://wa.me/584242602655?text=Hola%2C%20quiero%20consultar%20sobre%20PegaSold%20Cola%20Escolar"
+purchaseLink: "https://wa.me/584241831614?text=Hola%2C%20quiero%20consultar%20sobre%20PegaSold%20Cola%20Escolar"
 category: "Pega Sold · Colas Blancas"
 inStock: true
 featured: false

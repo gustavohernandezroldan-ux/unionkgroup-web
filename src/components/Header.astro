@@ -1,4 +1,4 @@
----
+ ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { NAV_LINKS } from '../config';
@@ -11,7 +11,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   <div class="container bar">
     <Logo />
 
-    <nav aria-label="Main" class="nav" id="site-nav">
+    <nav aria-label="Menú principal" class="nav" id="site-nav">
       <ul>
         {
           NAV_LINKS.map((link) => (
@@ -23,27 +23,22 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
           ))
         }
       </ul>
-      <a href="/products/" class="btn btn-primary btn-sm nav-cta">TIENDA COMPRAR</a>
+      <a href="/products/" class="btn btn-primary btn-sm nav-cta">VER PRODUCTOS</a>
     </nav>
 
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-      <span class="sr-only">Toggle menu</span>
+      <span class="sr-only">Abrir menú</span>
       <Icon name="menu" size={26} class="icon-open" />
       <Icon name="close" size={26} class="icon-close" />
     </button>
   </div>
-
-  
-
 </header>
 
 <script>
-  // Registered once: the header element is swapped on navigation, so query it each time.
   const onScroll = () =>
     document.querySelector('.site-header')?.classList.toggle('is-scrolled', window.scrollY > 8);
   window.addEventListener('scroll', onScroll, { passive: true });
 
-  // Re-run after every ClientRouter navigation.
   document.addEventListener('astro:page-load', () => {
     const header = document.querySelector<HTMLElement>('.site-header');
     const toggle = header?.querySelector<HTMLButtonElement>('.menu-toggle');

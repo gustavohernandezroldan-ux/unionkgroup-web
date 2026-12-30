@@ -9,7 +9,7 @@ gallery:
   - ./main-3.jpg
 price: 4
 weight: '4 pulgadas · Texturizado'
-purchaseLink: "https://wa.me/584242602655?text=Hola%2C%20quiero%20consultar%20sobre%20Funda%204%22%20para%20Texturizar%20de%20UNI%C3%93N-K"
+purchaseLink: "https://wa.me/584241831614?text=Hola%2C%20quiero%20consultar%20sobre%20Funda%204%22%20para%20Texturizar%20de%20UNI%C3%93N-K"
 category: 'Fundas 4'
 inStock: true
 featured: false

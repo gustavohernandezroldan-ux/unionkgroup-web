@@ -6,7 +6,7 @@ imageAlt: "PegaSold Laca Mate - UNIÓN-K / Pega Sold"
 gallery: []
 price: 0
 weight: "Pres: Cuñete 5 Gal (18,925L) | 1 Gal x4"
-purchaseLink: "https://wa.me/584242602655?text=Hola%2C%20quiero%20consultar%20sobre%20PegaSold%20Laca%20Mate"
+purchaseLink: "https://wa.me/584241831614?text=Hola%2C%20quiero%20consultar%20sobre%20PegaSold%20Laca%20Mate"
 category: "Pega Sold · Recubrimientos"
 inStock: true
 featured: false

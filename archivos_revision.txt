@@ -1,0 +1,1170 @@
+===== src/config.ts =====
+/**
+ * Configuración general del sitio web de Unión K Group.
+ */
+
+import heroImage from "./assets/images/home/hero-apiary.jpg";
+import beekeeperImage from "./assets/images/home/beekeeper-frame.jpg";
+import meadowImage from "./assets/images/farm/hive-meadow.jpg";
+import inspectingImage from "./assets/images/farm/inspecting-frame.jpg";
+import productosImage from "./assets/images/home/beekeeper-frame.jpg";
+import tendingImage from "./assets/images/farm/beekeeper-hives.jpg";
+import galleryImage from "./assets/images/gallery/01.jpg";
+
+export const SITE = {
+  name: "UNIÓN-K",
+  shortName: "UNIÓN-K",
+  tagline: "¡Si es UNIÓN-K, es bueno!",
+  description: "Fábrica de brochas y artículos para pintar. Calidad profesional para resultados impecables.",
+  locale: "es-VE",
+  currency: "USD",
+} as const;
+
+export const CONTACT = {
+  email: "ventas@unionkgroup.com",
+  phone: "+58 424-260-2655",
+  address: {
+    street: "Zona Industrial, Galpón 5 y 6",
+    city: "Cúa, Edo. Miranda",
+    region: "VT",
+    postalCode: "05001",
+    country: "Venezuela",
+  },
+  hours: [
+    { days: "Vie – Sáb", time: "9:00 am – 5:00 pm" },
+    { days: "Domingo", time: "10:00 am – 3:00 pm" },
+    { days: "Lun – Jue", time: "Con cita previa" },
+  ],
+  mapLink:
+    "https://www.openstreetmap.org/?mlat=10.1622&mlon=-66.8853#map=13/10.1622/-66.8853",
+  /** Dejamos el mapa oculto por ahora hasta tener la ubicación exacta. */
+  mapEmbed: "",
+} as const;
+
+export const CONTACT_FORM = {
+  action: "",
+  method: "POST",
+} as const;
+
+export const NAV_LINKS = [
+  { label: "Inicio", href: "/" },
+  { label: "Nosotros", href: "/our-farm/" },
+  { label: "Productos", href: "/products/" },
+  { label: "Reseñas", href: "/reviews/" },
+  { label: "Novedades", href: "/blog/" },
+  { label: "Galería", href: "/gallery/" },
+  { label: "Contacto", href: "/contact/" },
+] as const;
+
+/** Si quieres ocultar alguna red, deja href vacío: "" */
+export const SOCIAL_LINKS = [
+  { label: "Instagram", icon: "instagram", href: "" },
+  { label: "Facebook", icon: "facebook", href: "" },
+  { label: "YouTube", icon: "youtube", href: "" },
+] as const;
+
+export const PAGES = {
+  "/": {
+    title: undefined,
+    description: SITE.description,
+    image: heroImage,
+  },
+  "/our-farm/": {
+    title: "Nosotros",
+    description:
+      "Conoce Unión K Group, fábrica de brochas y artículos para pintar en Venezuela.",
+    image: meadowImage,
+  },
+  "/products/": {
+    title: "Catálogo de Productos",
+    description:
+      "Explora nuestras brochas, rodillos y artículos para pintar. Consulta y realiza tu pedido por WhatsApp.",
+    image: inspectingImage,
+  },
+  "/reviews/": {
+    title: "Reseñas de Clientes",
+    description:
+      "Opiniones de clientes sobre los productos de Unión K Group.",
+    image: beekeeperImage,
+  },
+  "/blog/": {
+    title: "Novedades",
+    description:
+      "Consejos de pintura, cuidado de brochas y novedades de Unión K Group.",
+    image: productosImage,
+  },
+  "/gallery/": {
+    title: "Galería",
+    description:
+      "Fotos de nuestros productos, fábrica y acabados de pintura.",
+    image: galleryImage,
+  },
+  "/contact/": {
+    title: "Contacto",
+    description:
+      "¿Consultas sobre productos o pedidos al mayor? Contáctanos por WhatsApp o correo.",
+    image: tendingImage,
+  },
+  "/404/": {
+    title: "Página no encontrada",
+    description: "Esta página no existe.",
+    image: heroImage,
+  },
+} as const;
+===== src/content.config.ts =====
+import { defineCollection, reference } from 'astro:content';
+import { glob, file } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+/**
+ * Products — one folder per product inside `src/content/products/`:
+ *
+ *   src/content/products/my-pintura/
+ *     index.mdx      ← frontmatter + product description
+ *     main.jpg       ← main product image
+ *     gallery-1.jpg  ← up to 3 extra images
+ *
+ * The folder name becomes the URL: /products/my-pintura/
+ */
+const products = defineCollection({
+  loader: glob({
+    pattern: '*/index.{md,mdx}',
+    base: './src/content/products',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      shortDescription: z.string(),
+      image: image(),
+      imageAlt: z.string().optional(),
+      gallery: z.array(image()).max(3).default([]),
+      price: z.number().nonnegative(),
+      /** Free text so you can write "500 g", "12 oz" or "Set of 4". */
+      weight: z.string(),
+      purchaseLink: z.url(),
+      // Optional extras
+      category: z.string().optional(),
+      inStock: z.boolean().default(true),
+      featured: z.boolean().default(false),
+      /** Lower numbers show first on the shop page. */
+      order: z.number().default(100),
+    }),
+});
+
+/** Blog — one folder per post, cover image colocated. */
+const blog = defineCollection({
+  loader: glob({
+    pattern: '*/index.{md,mdx}',
+    base: './src/content/blog',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      pubDate: z.coerce.date(),
+      updatedDate: z.coerce.date().optional(),
+      cover: image(),
+      coverAlt: z.string(),
+      author: z.string().default('The Unión K Group Team'),
+      tags: z.array(z.string()).default([]),
+      draft: z.boolean().default(false),
+    }),
+});
+
+/** Customer reviews — a single JSON file, easy to edit by hand. */
+const reviews = defineCollection({
+  loader: file('src/content/reviews.json'),
+  schema: z.object({
+    name: z.string(),
+    location: z.string().optional(),
+    rating: z.number().int().min(1).max(5),
+    date: z.coerce.date(),
+    review: z.string(),
+    /** Optional: links the review to a product folder name. */
+    product: reference('products').optional(),
+  }),
+});
+
+export const collections = { products, blog, reviews };
+
+===== src/components/Header.astro =====
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { NAV_LINKS } from '../config';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href.replace(/\/$/, '')));
+---
+
+<header class="site-header" transition:animate="none">
+  <div class="container bar">
+    <Logo />
+
+    <nav aria-label="Main" class="nav" id="site-nav">
+      <ul>
+        {
+          NAV_LINKS.map((link) => (
+            <li>
+              <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href="/products/" class="btn btn-primary btn-sm nav-cta">TIENDA COMPRAR</a>
+    </nav>
+
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="sr-only">Toggle menu</span>
+      <Icon name="menu" size={26} class="icon-open" />
+      <Icon name="close" size={26} class="icon-close" />
+    </button>
+  </div>
+
+  
+
+</header>
+
+<script>
+  // Registered once: the header element is swapped on navigation, so query it each time.
+  const onScroll = () =>
+    document.querySelector('.site-header')?.classList.toggle('is-scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Re-run after every ClientRouter navigation.
+  document.addEventListener('astro:page-load', () => {
+    const header = document.querySelector<HTMLElement>('.site-header');
+    const toggle = header?.querySelector<HTMLButtonElement>('.menu-toggle');
+    if (!header || !toggle) return;
+
+    const setOpen = (open: boolean) => {
+      header.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+    };
+
+    setOpen(false);
+    toggle.addEventListener('click', () => setOpen(!header.classList.contains('is-open')));
+    header.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && header.classList.contains('is-open')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    onScroll();
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(255 250 240 / 0.88);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    border-bottom: 1px solid transparent;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+
+  .site-header.is-scrolled {
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 4.75rem;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+  }
+
+  .nav ul {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    padding: 0;
+  }
+
+  .nav ul a {
+    position: relative;
+    display: block;
+    padding: 0.5rem 0.7rem;
+    color: var(--color-brown-800);
+    font-weight: 500;
+    font-size: 0.97rem;
+    text-decoration: none;
+    border-radius: 999px;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+
+  .nav ul a:hover {
+    background: var(--color-cream-200);
+  }
+
+  .nav ul a[aria-current='page'] {
+    color: var(--color-brown);
+    font-weight: 600;
+  }
+
+  .nav ul a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0.05rem;
+    width: 7px;
+    height: 8px;
+    translate: -50% 0;
+    background: var(--color-pintura);
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  }
+
+  .menu-toggle {
+    display: none;
+    padding: 0.5rem;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--color-brown);
+  }
+
+  .menu-toggle :global(.icon-close) {
+    display: none;
+  }
+
+  @media (max-width: 1060px) {
+    .menu-toggle,
+    .bar > :global(.logo) {
+      display: inline-flex;
+      position: relative;
+      z-index: 2;
+    }
+
+    .nav {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2rem;
+      padding: 6rem var(--gutter) 3rem;
+      background: var(--color-cream);
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.25s var(--ease),
+        visibility 0.25s;
+    }
+
+    .nav ul {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .nav ul a {
+      font-family: var(--font-serif);
+      font-size: var(--step-2);
+      padding: 0.4rem 1rem;
+    }
+
+    .nav ul a[aria-current='page']::after {
+      bottom: auto;
+      top: 50%;
+      left: -0.4rem;
+      translate: 0 -50%;
+      width: 10px;
+      height: 12px;
+    }
+
+    .is-open .nav {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .is-open .menu-toggle :global(.icon-open) {
+      display: none;
+    }
+
+    .is-open .menu-toggle :global(.icon-close) {
+      display: block;
+    }
+
+    .site-header.is-open {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+</style>
+
+===== src/components/ProductCard.astro =====
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { formatPrice } from '../lib/utils';
+
+interface Props {
+  product: CollectionEntry<'products'>;
+  /** Set true for cards visible on first paint (above the fold). */
+  eager?: boolean;
+}
+
+const { product, eager = false } = Astro.props;
+const { name, shortDescription, image, imageAlt, price, weight, category, inStock } = product.data;
+const href = `/products/${product.id}/`;
+---
+
+<article class="product-card product-card">
+  <a href={href} class="media" tabindex="-1" aria-hidden="true">
+    <Image
+      src={image}
+      alt={imageAlt ?? name}
+      widths={[360, 540, 720]}
+      sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 370px"
+      loading={eager ? 'eager' : 'lazy'}
+      transition:name={`product-image-${product.id}`}
+    />
+    {category && <span class="tag">{category}</span>}
+    {!inStock && <span class="tag sold-out">Sold out</span>}
+  </a>
+
+  <div class="body">
+    <div class="meta">
+      <span class="price">{price > 0 ? formatPrice(price) : 'Consultar precio'}</span>
+      <span class="weight">{weight}</span>
+    </div>
+    <h3>
+      <a href={href}>{name}</a>
+    </h3>
+    <p>{shortDescription}</p>
+    <a href={href} class="btn btn-outline btn-sm view" aria-label={`View details: ${name}`}>
+      Ver detalle <Icon name="arrow-right" size={16} />
+    </a>
+  </div>
+</article>
+
+<style>
+  .product-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition:
+      transform 0.35s var(--ease),
+      box-shadow 0.35s var(--ease);
+  }
+
+  .product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .media {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 4.2;
+    overflow: hidden;
+    background: var(--color-cream-200);
+  }
+
+  .media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease);
+  }
+
+  .product-card:hover .media :global(img) {
+    transform: scale(1.05);
+  }
+
+  .tag {
+    position: absolute;
+    top: 0.9rem;
+    left: 0.9rem;
+    padding: 0.3rem 0.75rem;
+    background: rgb(255 250 240 / 0.92);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--color-brown);
+    backdrop-filter: blur(4px);
+  }
+
+  .sold-out {
+    left: auto;
+    right: 0.9rem;
+    background: var(--color-brown);
+    color: var(--color-cream);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.6rem;
+    padding: 1.4rem 1.5rem 1.6rem;
+  }
+
+  .meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .price {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    font-weight: 700;
+    color: var(--accent-strong);
+  }
+
+  .weight {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  h3 {
+    font-size: var(--step-1);
+  }
+
+  h3 a {
+    color: var(--color-brown);
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    color: var(--accent-strong);
+  }
+
+  p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    flex: 1;
+  }
+
+  .view {
+    align-self: flex-start;
+    margin-top: 0.6rem;
+  }
+</style>
+
+===== src/layouts/BaseLayout.astro =====
+---
+import type { ImageMetadata } from 'astro';
+import { ClientRouter } from 'astro:transitions';
+import { Font, getImage } from 'astro:assets';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config';
+import defaultOgImage from '../assets/images/home/hero-apiary.jpg';
+import { getOgCards, ogSlug, OG_WIDTH, OG_HEIGHT } from '../lib/og';
+import '../styles/global.css';
+import '../styles/unionk-theme.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /**
+   * Photo for pages without a generated share card (see src/lib/og.ts).
+   * Pages listed in `PAGES`, products and blog posts get a branded card automatically.
+   */
+  image?: ImageMetadata;
+  type?: 'website' | 'article' | 'product';
+  /** Optional JSON-LD structured data object(s). */
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+  /** Article dates, for blog posts. */
+  publishedTime?: Date;
+  modifiedTime?: Date;
+}
+
+const {
+  title,
+  description = SITE.description,
+  image = defaultOgImage,
+  type = 'website',
+  schema,
+  publishedTime,
+  modifiedTime,
+} = Astro.props;
+
+const pageTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// Social share image: the generated card for this page, or a cropped photo as a fallback.
+const slug = ogSlug(Astro.url.pathname);
+const hasCard = (await getOgCards()).has(slug);
+const ogSrc = hasCard
+  ? `/og/${slug}.jpg`
+  : (await getImage({ src: image, width: OG_WIDTH, height: OG_HEIGHT, format: 'jpg', fit: 'cover' })).src;
+const ogUrl = new URL(ogSrc, Astro.site);
+const ogAlt = hasCard ? `${title ?? SITE.name}: ${description}` : (title ?? SITE.name);
+import MusicPlayer from '../components/MusicPlayer.astro';
+---
+
+<!doctype html>
+<html lang={SITE.locale.split('-')[0]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+<link rel="icon" type="image/png" href="/logo-unionk.png" />    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} Blog`} href="/rss.xml" />
+    <meta name="theme-color" content="#0049A6" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Open Graph / social link previews -->
+    <meta property="og:type" content={type === 'article' ? 'article' : 'website'} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={SITE.locale.replace('-', '_')} />
+    <meta property="og:title" content={title ?? SITE.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:secure_url" content={ogUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(OG_WIDTH)} />
+    <meta property="og:image:height" content={String(OG_HEIGHT)} />
+    <meta property="og:image:alt" content={ogAlt} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title ?? SITE.name} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+
+    <Font cssVariable="--font-heading" preload={[{ weight: 600, style: 'normal' }]} />
+    <Font cssVariable="--font-body" preload={[{ weight: 400, style: 'normal' }]} />
+
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+
+    <ClientRouter />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Saltar al contenido</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+  <script is:inline src="/uk-global.js?v=3"></script>
+  <MusicPlayer />
+</body>
+</html>
+===== src/pages/products/[slug].astro =====
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import ReviewCard from '../../components/ReviewCard.astro';
+import Stars from '../../components/Stars.astro';
+import Icon from '../../components/Icon.astro';
+import { SITE } from '../../config';
+import { getProducts, getReviews, formatPrice, averageRating } from '../../lib/utils';
+
+export const getStaticPaths = (async () => {
+  const products = await getProducts();
+  return products.map((product) => ({ params: { slug: product.id }, props: { product } }));
+}) satisfies GetStaticPaths;
+
+const { product } = Astro.props;
+const { name, shortDescription, image, imageAlt, gallery, price, weight, purchaseLink, category, inStock } =
+  product.data;
+const { Content } = await render(product);
+
+const images = [image, ...gallery];
+const alt = imageAlt ?? name;
+
+const reviews = (await getReviews()).filter((r) => r.data.product?.id === product.id);
+const avg = averageRating(reviews.map((r) => r.data.rating));
+
+// Up to 3 other products, starting after this one so every product gets linked.
+const all = await getProducts();
+const index = all.findIndex((p) => p.id === product.id);
+const related = [...all.slice(index + 1), ...all.slice(0, index)].slice(0, 3);
+
+const schemaImage = await getImage({ src: image, width: 1200, format: 'jpg' });
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name,
+  description: shortDescription,
+  image: new URL(schemaImage.src, Astro.site).href,
+  brand: { '@type': 'Brand', name: SITE.name },
+  ...(category && { category }),
+  offers: {
+    '@type': 'Offer',
+    price: price > 0 ? price.toFixed(2) : '0.00',
+    priceCurrency: SITE.currency,
+    availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+    url: new URL(`/products/${product.id}/`, Astro.site).href,
+  },
+  ...(reviews.length > 0 && {
+    aggregateRating: { '@type': 'AggregateRating', ratingValue: avg, reviewCount: reviews.length },
+  }),
+};
+---
+
+<BaseLayout title={name} description={shortDescription} image={image} type="product" schema={schema}>
+  <div class="container crumbs-wrap">
+    <nav aria-label="Breadcrumb" class="crumbs">
+      <a href="/">Inicio</a>
+      <span aria-hidden="true">/</span>
+      <a href="/products/">Products</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{name}</span>
+    </nav>
+  </div>
+
+  <section class="container product">
+    <!-- Gallery -->
+    <div class="gallery" data-product-gallery>
+      <div class="stage">
+        <Image
+          src={image}
+          alt={alt}
+          widths={[480, 720, 960, 1200]}
+          sizes="(max-width: 900px) 92vw, 600px"
+          loading="eager"
+          fetchpriority="high"
+          data-slide="0"
+          class="active"
+          transition:name={`product-image-${product.id}`}
+        />
+        {
+          gallery.map((img, i) => (
+            <Image
+              src={img}
+              alt={`${name}, photo ${i + 2}`}
+              widths={[480, 720, 960, 1200]}
+              sizes="(max-width: 900px) 92vw, 600px"
+              loading="lazy"
+              data-slide={i + 1}
+            />
+          ))
+        }
+      </div>
+      {
+        images.length > 1 && (
+          <div class="thumbs" role="group" aria-label="Product photos">
+            {images.map((img, i) => (
+              <button
+                type="button"
+                data-thumb={i}
+                aria-label={`Show photo ${i + 1} of ${images.length}`}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+              >
+                <Image src={img} alt="" width={160} height={160} />
+              </button>
+            ))}
+          </div>
+        )
+      }
+    </div>
+
+    <!-- Summary -->
+    <div class="summary">
+      {category && <p class="eyebrow">{category}</p>}
+      <h1>{name}</h1>
+      {
+        reviews.length > 0 && (
+          <a href="#reviews" class="rating">
+            <Stars rating={avg} size={17} />
+            <span>
+              {avg.toFixed(1)} · {reviews.length} review{reviews.length > 1 ? 's' : ''}
+            </span>
+          </a>
+        )
+      }
+      <p class="price">
+        {price > 0 ? formatPrice(price) : 'Consultar precio'}
+        <span class="weight">/ {weight}</span>
+      </p>
+      <p class="short">{shortDescription}</p>
+
+      <p class:list={['stock', { out: !inStock }]}>
+        <span class="dot" aria-hidden="true"></span>
+        {inStock ? 'In stock, ships in 1–2 days' : 'Sold out for this season'}
+      </p>
+
+      {
+        inStock ? (
+          <a href={purchaseLink} class="btn btn-primary btn-block buy" target="_blank" rel="noopener noreferrer">
+            Buy Now <Icon name="external" size={18} />
+          </a>
+        ) : (
+          <a href="/contact/" class="btn btn-outline btn-block buy">
+            Ask about the next producción
+          </a>
+        )
+      }
+
+      <ul class="perks">
+        <li><Icon name="leaf" size={18} /> Raw, unheated &amp; unfiltered</li>
+        <li><Icon name="hexagon" size={18} /> From our own pintura</li>
+        <li><Icon name="truck" size={18} /> Carefully packed in recyclable materials</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section details">
+    <div class="container-narrow">
+      <h2 class="details-title">About this product</h2>
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  {
+    reviews.length > 0 && (
+      <section class="section section-alt" id="reviews">
+        <div class="container">
+          <h2 class="block-title">What customers say</h2>
+          <div class="review-grid">
+            {reviews.map((review) => (
+              <ReviewCard review={review} showProduct={false} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <section class="section">
+        <div class="container">
+          <div class="related-head">
+            <h2 class="block-title">You might also like</h2>
+            <a href="/products/" class="btn btn-outline btn-sm">
+              <Icon name="arrow-left" size={16} /> All products
+            </a>
+          </div>
+          <div class="related-grid">
+            {related.map((p) => (
+              <ProductCard product={p} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const gallery = document.querySelector<HTMLElement>('[data-product-gallery]');
+    if (!gallery) return;
+
+    const slides = gallery.querySelectorAll<HTMLImageElement>('[data-slide]');
+    const thumbs = gallery.querySelectorAll<HTMLButtonElement>('[data-thumb]');
+
+    thumbs.forEach((thumb) => {
+      thumb.addEventListener('click', () => {
+        const index = thumb.dataset.thumb;
+        slides.forEach((s) => s.classList.toggle('active', s.dataset.slide === index));
+        thumbs.forEach((t) => t.setAttribute('aria-pressed', String(t === thumb)));
+      });
+    });
+  });
+</script>
+
+<style>
+  .crumbs-wrap {
+    padding-top: 1.75rem;
+  }
+
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .crumbs a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .crumbs a:hover {
+    color: var(--color-brown);
+  }
+
+  .crumbs [aria-current] {
+    color: var(--color-brown);
+    font-weight: 500;
+  }
+
+  .product {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+    padding-block: 1.75rem clamp(3rem, 6vw, 4.5rem);
+  }
+
+  @media (max-width: 900px) {
+    .product {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Gallery */
+  .gallery {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 901px) {
+    .gallery {
+      position: sticky;
+      top: 6.5rem;
+    }
+  }
+
+  .stage {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--color-cream-200);
+  }
+
+  .stage :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.4s var(--ease),
+      visibility 0.4s;
+  }
+
+  .stage :global(img.active) {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+  }
+
+  .thumbs button {
+    padding: 0;
+    aspect-ratio: 1;
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--color-cream-200);
+    opacity: 0.65;
+    transition:
+      opacity 0.2s,
+      border-color 0.2s;
+  }
+
+  .thumbs button:hover {
+    opacity: 1;
+  }
+
+  .thumbs button[aria-pressed='true'] {
+    border-color: var(--color-pintura);
+    opacity: 1;
+  }
+
+  .thumbs :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Summary */
+  .summary {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+
+  .summary h1 {
+    font-size: var(--step-4);
+  }
+
+  .rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .price {
+    font-family: var(--font-serif);
+    font-size: var(--step-3);
+    font-weight: 700;
+    color: var(--accent-strong);
+    line-height: 1;
+  }
+
+  .weight {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .short {
+    font-size: var(--step-1);
+    color: var(--color-brown-800);
+    line-height: 1.55;
+  }
+
+  .stock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--color-sage);
+  }
+
+  .stock .dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 4px rgb(95 111 62 / 0.18);
+  }
+
+  .stock.out {
+    color: #a0442a;
+  }
+
+  .buy {
+    padding-block: 1.05rem;
+    font-size: 1.05rem;
+    max-width: 26rem;
+  }
+
+  .perks {
+    list-style: none;
+    padding: 1.25rem 0 0;
+    margin-top: 0.5rem;
+    display: grid;
+    gap: 0.7rem;
+    border-top: 1px solid var(--color-border);
+    width: 100%;
+    font-size: 0.95rem;
+  }
+
+  .perks li {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .perks :global(svg) {
+    color: var(--accent-strong);
+    flex-shrink: 0;
+  }
+
+  /* Details */
+  .details {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .details-title,
+  .block-title {
+    font-size: var(--step-3);
+    margin-bottom: 1.75rem;
+  }
+
+  .review-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .related-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .related-head .block-title {
+    margin: 0;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+</style>
+
+===== PRODUCTO EJEMPLO (kit-estandar) =====
+--- src/content/products/kit-estandar/index.md ---
+---
+name: 'Kit Estándar de Pintura'
+shortDescription: 'Kit Estándar: bandeja de polipropileno, mango semiprofesional y funda de pelo corto de 6 mm.'
+image: ./main.jpg
+imageAlt: 'Kit Estándar de Pintura UNIÓN-K'
+gallery:
+  - ./main-1.jpg
+  - ./main-2.jpg
+  - ./main-3.jpg
+price: 9
+weight: 'Bandeja + mango semiprofesional + funda 6 mm'
+purchaseLink: "https://wa.me/584242602655?text=Hola%2C%20quiero%20consultar%20sobre%20Kit%20Est%C3%A1ndar%20de%20Pintura%20de%20UNI%C3%93N-K"
+category: 'Kits Profesionales'
+inStock: true
+featured: true
+order: 11
+---
+
+**Kit Estándar UNIÓN-K** para trabajos prácticos y confiables.
+
+## Incluye
+- Bandeja de polipropileno
+- Mango semiprofesional
+- Funda de pelo corto de 6 mm
+

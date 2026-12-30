@@ -5,7 +5,7 @@ const root = process.cwd();
 const productsDir = path.join(root, 'src/content/products');
 const blogDir = path.join(root, 'src/content/blog');
 const configPath = path.join(root, 'src/config.ts');
-const whatsapp = '584242602655';
+const whatsapp = '584241831614';
 
 const wa = (msg) => `https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`;
 
@@ -13,8 +13,8 @@ const wa = (msg) => `https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`;
 if (fs.existsSync(configPath)) {
   let cfg = fs.readFileSync(configPath, 'utf8');
   cfg = cfg
-    .replace(/\+58 412-000-0000/g, '+58 424-260-2655')
-    .replace(/584120000000/g, '584242602655')
+    .replace(/\+58 412-000-0000/g, '+58 424-183-1614')
+    .replace(/584120000000/g, '584241831614')
     .replace(/hello@example\.com/g, 'ventas@unionkgroup.com')
     .replace(/Beehives Honeybee Apiary/g, 'UNIÓN-K')
     .replace(/shortName:\s*"[^"]*"/, 'shortName: "UNIÓN-K"')
@@ -209,7 +209,7 @@ const blogs = [
     folder: 'what-makes-raw-honey-different',
     title: '¡Si es UNIÓN-K, es bueno!',
     desc: 'Conoce nuestra fábrica de brochas y artículos para pintar en Venezuela.',
-    body: `En **UNIÓN-K Group** fabricamos brochas y artículos para pintar con estándares profesionales para carpinteros, pintores, ferreterías y proyectos de construcción.\n\nContáctanos por WhatsApp al +58 424-260-2655 para cotizaciones al detal y al mayor.`
+    body: `En **UNIÓN-K Group** fabricamos brochas y artículos para pintar con estándares profesionales para carpinteros, pintores, ferreterías y proyectos de construcción.\n\nContáctanos por WhatsApp al +58 424-183-1614 para cotizaciones al detal y al mayor.`
   }
 ];
 

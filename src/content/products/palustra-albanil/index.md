@@ -6,7 +6,7 @@ imageAlt: "Palustra de Albañil - UNIÓN-K / Pega Sold"
 gallery: []
 price: 0
 weight: "Código: 200-200"
-purchaseLink: "https://wa.me/584242602655?text=Hola%2C%20quiero%20consultar%20sobre%20Palustra%20de%20Alba%C3%B1il"
+purchaseLink: "https://wa.me/584241831614?text=Hola%2C%20quiero%20consultar%20sobre%20Palustra%20de%20Alba%C3%B1il"
 category: "Ferretería y Albañilería"
 inStock: true
 featured: false

@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
-import { formatPrice } from '../lib/utils';
+import { WHATSAPP } from '../config';
 
 interface Props {
   product: CollectionEntry<'products'>;
@@ -11,11 +11,15 @@ interface Props {
 }
 
 const { product, eager = false } = Astro.props;
-const { name, shortDescription, image, imageAlt, price, weight, category, inStock } = product.data;
+const { name, shortDescription, image, imageAlt, category, inStock } = product.data;
 const href = `/products/${product.id}/`;
+
+const waLink = `https://wa.me/${WHATSAPP.number}?text=${encodeURIComponent(
+  WHATSAPP.genericMessage
+)}`;
 ---
 
-<article class="product-card product-card">
+<article class="product-card">
   <a href={href} class="media" tabindex="-1" aria-hidden="true">
     <Image
       src={image}
@@ -26,21 +30,26 @@ const href = `/products/${product.id}/`;
       transition:name={`product-image-${product.id}`}
     />
     {category && <span class="tag">{category}</span>}
-    {!inStock && <span class="tag sold-out">Sold out</span>}
+    {!inStock && <span class="tag sold-out">Agotado</span>}
   </a>
 
   <div class="body">
-    <div class="meta">
-      <span class="price">{price > 0 ? formatPrice(price) : 'Consultar precio'}</span>
-      <span class="weight">{weight}</span>
-    </div>
     <h3>
       <a href={href}>{name}</a>
     </h3>
     <p>{shortDescription}</p>
-    <a href={href} class="btn btn-outline btn-sm view" aria-label={`View details: ${name}`}>
-      Ver detalle <Icon name="arrow-right" size={16} />
-    </a>
+
+    <div class="actions">
+      <a
+        href={waLink}
+        class="btn btn-primary btn-block contact-btn"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Contactar un asesor por ${name}`}
+      >
+        Contactar un Asesor <Icon name="external" size={15} />
+      </a>
+    </div>
   </div>
 </article>
 
@@ -110,25 +119,6 @@ const href = `/products/${product.id}/`;
     padding: 1.4rem 1.5rem 1.6rem;
   }
 
-  .meta {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .price {
-    font-family: var(--font-serif);
-    font-size: var(--step-1);
-    font-weight: 700;
-    color: var(--accent-strong);
-  }
-
-  .weight {
-    font-size: 0.82rem;
-    color: var(--text-muted);
-  }
-
   h3 {
     font-size: var(--step-1);
   }
@@ -149,8 +139,15 @@ const href = `/products/${product.id}/`;
     flex: 1;
   }
 
-  .view {
-    align-self: flex-start;
+  .actions {
     margin-top: 0.6rem;
+  }
+
+  .contact-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
   }
 </style>

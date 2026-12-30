@@ -4,9 +4,8 @@
 /* Tipografía principal del manual: CONTHRAX (solo títulos) */
 @font-face {
   font-family: 'Conthrax';
-  src: url('/fonts/Conthrax-SemiBold.woff2') format('woff2'),
-       url('/fonts/Conthrax-SemiBold.ttf') format('truetype');
-  font-weight: 600 900;
+  src: url('/fonts/Conthrax-SemiBold.otf') format('opentype');
+  font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
@@ -145,4 +144,22 @@ footer a {
   color: #0049A6 !important;
   font-family: 'Inter', sans-serif !important;
   font-weight: 600 !important;
+}
+/* ===== Video hero adaptado a móvil ===== */
+@media (max-width: 768px) {
+  .hero {
+    min-height: 60svh !important;
+    height: 60svh !important;
+    max-height: 70vh !important;
+  }
+  .hero video.hero-bg {
+    object-fit: cover !important;
+    object-position: 50% 50% !important;
+  }
+}
+@media (max-width: 480px) {
+  .hero {
+    min-height: 55svh !important;
+    height: 55svh !important;
+  }
 }

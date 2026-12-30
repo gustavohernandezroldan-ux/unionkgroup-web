@@ -1,7 +1,3 @@
-/**
- * Configuración general del sitio web de Unión K Group.
- */
-
 import heroImage from "./assets/images/home/hero-apiary.jpg";
 import beekeeperImage from "./assets/images/home/beekeeper-frame.jpg";
 import meadowImage from "./assets/images/farm/hive-meadow.jpg";
@@ -21,7 +17,7 @@ export const SITE = {
 
 export const CONTACT = {
   email: "ventas@unionkgroup.com",
-  phone: "+58 424-260-2655",
+  phone: "+58 424-183-1614",
   address: {
     street: "Zona Industrial, Galpón 5 y 6",
     city: "Cúa, Edo. Miranda",
@@ -36,7 +32,6 @@ export const CONTACT = {
   ],
   mapLink:
     "https://www.openstreetmap.org/?mlat=10.1622&mlon=-66.8853#map=13/10.1622/-66.8853",
-  /** Dejamos el mapa oculto por ahora hasta tener la ubicación exacta. */
   mapEmbed: "",
 } as const;
 
@@ -49,18 +44,21 @@ export const NAV_LINKS = [
   { label: "Inicio", href: "/" },
   { label: "Nosotros", href: "/our-farm/" },
   { label: "Productos", href: "/products/" },
-  { label: "Reseñas", href: "/reviews/" },
-  { label: "Novedades", href: "/blog/" },
-  { label: "Galería", href: "/gallery/" },
+  { label: "Tips y Consejos", href: "/gallery/" },
   { label: "Contacto", href: "/contact/" },
 ] as const;
 
-/** Si quieres ocultar alguna red, deja href vacío: "" */
 export const SOCIAL_LINKS = [
   { label: "Instagram", icon: "instagram", href: "" },
   { label: "Facebook", icon: "facebook", href: "" },
   { label: "YouTube", icon: "youtube", href: "" },
 ] as const;
+
+export const WHATSAPP = {
+  number: "584241831614",
+  genericMessage:
+    "Hola, buen día! Estoy interesado en los productos de UniónK Group (UNIÓN-K). Me gustaría recibir más información y asesoría para realizar un pedido.",
+} as const;
 
 export const PAGES = {
   "/": {
@@ -70,38 +68,22 @@ export const PAGES = {
   },
   "/our-farm/": {
     title: "Nosotros",
-    description:
-      "Conoce Unión K Group, fábrica de brochas y artículos para pintar en Venezuela.",
+    description: "Conoce Unión K Group, fábrica de brochas y artículos para pintar en Venezuela.",
     image: meadowImage,
   },
   "/products/": {
     title: "Catálogo de Productos",
-    description:
-      "Explora nuestras brochas, rodillos y artículos para pintar. Consulta y realiza tu pedido por WhatsApp.",
+    description: "Explora nuestras brochas, rodillos y artículos para pintar. Consulta por WhatsApp.",
     image: inspectingImage,
   },
-  "/reviews/": {
-    title: "Reseñas de Clientes",
-    description:
-      "Opiniones de clientes sobre los productos de Unión K Group.",
-    image: beekeeperImage,
-  },
-  "/blog/": {
-    title: "Novedades",
-    description:
-      "Consejos de pintura, cuidado de brochas y novedades de Unión K Group.",
-    image: productosImage,
-  },
   "/gallery/": {
-    title: "Galería",
-    description:
-      "Fotos de nuestros productos, fábrica y acabados de pintura.",
+    title: "Tips y Consejos",
+    description: "Fotos de nuestros productos, fábrica y acabados.",
     image: galleryImage,
   },
   "/contact/": {
     title: "Contacto",
-    description:
-      "¿Consultas sobre productos o pedidos al mayor? Contáctanos por WhatsApp o correo.",
+    description: "Consultas sobre productos y pedidos. Contáctanos por WhatsApp o correo.",
     image: tendingImage,
   },
   "/404/": {

@@ -9,7 +9,7 @@ gallery:
   - ./main-3.jpg
 price: 17
 weight: '3 piezas · Bandeja + mango profesional + funda 6 mm'
-purchaseLink: "https://wa.me/584242602655?text=Hola%2C%20quiero%20consultar%20sobre%20Kit%20Deluxe%20de%20Pintura%20de%20UNI%C3%93N-K"
+purchaseLink: "https://wa.me/584241831614?text=Hola%2C%20quiero%20consultar%20sobre%20Kit%20Deluxe%20de%20Pintura%20de%20UNI%C3%93N-K"
 category: 'Kits Profesionales'
 inStock: true
 featured: true

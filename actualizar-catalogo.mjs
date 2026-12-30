@@ -24,7 +24,7 @@ if (fs.existsSync(productsDir)) {
 }
 fs.mkdirSync(productsDir, { recursive: true });
 
-const whatsapp = '584242602655';
+const whatsapp = '584241831614';
 const wa = (msg) => `https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`;
 
 const items = [
