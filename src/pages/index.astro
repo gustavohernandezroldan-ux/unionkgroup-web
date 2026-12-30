@@ -483,4 +483,26 @@ const schema = {
     align-items: center;
     gap: 0.6rem;
   }
+
+  /* ===== Hero móvil más compacto (solo teléfonos) ===== */
+  @media (max-width: 768px) {
+    .hero {
+      min-height: 280px !important;
+      height: 280px !important;
+      max-height: 280px !important;
+    }
+    .hero :global(video.hero-bg) {
+      object-fit: cover !important;
+      object-position: 50% 50% !important;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero {
+      min-height: 240px !important;
+      height: 240px !important;
+      max-height: 240px !important;
+    }
+  }
+
 </style>
