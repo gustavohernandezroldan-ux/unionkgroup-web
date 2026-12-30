@@ -144,7 +144,7 @@ export async function renderOgCard(card: OgCard, siteHost: string): Promise<Buff
       h(
         'div',
         { fontFamily: 'Figtree', fontWeight: 600, fontSize: 14, letterSpacing: 4, marginTop: 6, color: COLORS.muted },
-        'HONEYBEE APIARY',
+        'FÁBRICA DE BROCHAS',
       ),
     ]),
   ]);

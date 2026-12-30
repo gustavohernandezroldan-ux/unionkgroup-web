@@ -40,11 +40,7 @@ const pageTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.tag
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
 // Social share image: the generated card for this page, or a cropped photo as a fallback.
-const slug = ogSlug(Astro.url.pathname);
-const hasCard = (await getOgCards()).has(slug);
-const ogSrc = hasCard
-  ? `/og/${slug}.jpg`
-  : (await getImage({ src: image, width: OG_WIDTH, height: OG_HEIGHT, format: 'jpg', fit: 'cover' })).src;
+const ogSrc = '/og-unionk.jpg';
 const ogUrl = new URL(ogSrc, Astro.site);
 const ogAlt = hasCard ? `${title ?? SITE.name}: ${description}` : (title ?? SITE.name);
 import MusicPlayer from '../components/MusicPlayer.astro';
