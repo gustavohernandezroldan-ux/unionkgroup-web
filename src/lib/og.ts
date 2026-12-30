@@ -42,7 +42,7 @@ export async function getOgCards(): Promise<Map<string, OgCard>> {
       title: page.title ?? SITE.name,
       description: page.title ? page.description : SITE.tagline,
       image: page.image,
-      eyebrow: page.title ? undefined : 'Family apiary',
+      eyebrow: page.title ? undefined : 'FÁBRICA DE BROCHAS',
     });
   }
 

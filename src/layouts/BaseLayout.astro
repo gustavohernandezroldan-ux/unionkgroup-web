@@ -41,7 +41,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 
 // Social share image: the generated card for this page, or a cropped photo as a fallback.
 const ogSrc = '/og-unionk.jpg';
-const ogUrl = new URL(ogSrc, Astro.site);
+const ogUrl = new URL('/og-unionk.jpg', Astro.site);
 const ogAlt = hasCard ? `${title ?? SITE.name}: ${description}` : (title ?? SITE.name);
 import MusicPlayer from '../components/MusicPlayer.astro';
 ---
